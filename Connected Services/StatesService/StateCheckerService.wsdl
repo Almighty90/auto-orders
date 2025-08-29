@@ -1,0 +1,969 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://tempuri.org/" xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <s:element name="CreatePurchaseReport">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="dateFrom" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateTo" type="s:dateTime" />
+            <s:element minOccurs="0" maxOccurs="1" name="konrSymbol" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="magaName" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="doobSymbol" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="CreatePurchaseReportResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="CreatePurchaseReportResult" type="tns:ArrayOfPurchaseReportItem" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfPurchaseReportItem">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="PurchaseReportItem" nillable="true" type="tns:PurchaseReportItem" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="PurchaseReportItem">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="DoobSymbol" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="MagaName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="KonrName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="KonrSymbol" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="ItemName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Ean" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="DobiValue" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="StateValue" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="SaleValue" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="DoobDateFrom" type="s:dateTime" />
+          <s:element minOccurs="1" maxOccurs="1" name="DoobDateTo" type="s:dateTime" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="QuickCheckStates">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="QuickCheckStatesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="QuickCheckStatesResult" type="tns:ArrayOfItemAvailability" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfItemAvailability">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="ItemAvailability" nillable="true" type="tns:ItemAvailability" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ItemAvailability">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Store" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Ean" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Count" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="LastNDaysPurchaseValue">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="storeTetaCode" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="N" type="s:int" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="LastNDaysPurchaseValueResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="LastNDaysPurchaseValueResult" type="s:double" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetItemStatesIsStores">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="storeName" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="eans" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfString">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="string" nillable="true" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetItemStatesIsStoresResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetItemStatesIsStoresResult" type="tns:ArrayOfItemAvailability" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetItemStateInStore">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="storeTetaCode" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetItemStateInStoreResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetItemStateInStoreResult" type="tns:ArrayOfItemStateFromKonr" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfItemStateFromKonr">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="ItemStateFromKonr" nillable="true" type="tns:ItemStateFromKonr" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ItemStateFromKonr">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Store" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Maga" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Index" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Title" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Ean" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="Value" type="s:double" />
+          <s:element minOccurs="0" maxOccurs="1" name="DoobSymbol" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="DoobDate" nillable="true" type="s:dateTime" />
+          <s:element minOccurs="0" maxOccurs="1" name="KonrName" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Days" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="StmaId" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="Vat" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="FindAllStates">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="tetaMagaCode" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="FindAllStatesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="FindAllStatesResult" type="tns:ArrayOfInt" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfInt">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="int" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="CheckStates">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="MagaName" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="_Eans" type="tns:ArrayOfString" />
+            <s:element minOccurs="0" maxOccurs="1" name="KonrSymbols" type="tns:ArrayOfString" />
+            <s:element minOccurs="0" maxOccurs="1" name="DateFrom" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="DateTo" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="CheckStatesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="CheckStatesResult" type="tns:StateCheckReportContainer" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="StateCheckReportContainer">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Result" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="ErrorInfo" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="SummarySheet" type="tns:StateCheckReportSheetSummary" />
+          <s:element minOccurs="0" maxOccurs="1" name="ItemsSheets" type="tns:ArrayOfStateCheckReportSheetItemHistory" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="StateCheckReportSheetSummary">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:StateCheckReportSheet">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="SummarySheetItems" type="tns:ArrayOfStateCheckReportSheetSummaryItem" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="StateCheckReportSheet">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Name" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Id" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="StateCheckReportSheetItemHistory">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:StateCheckReportSheet">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="ItemOperations" type="tns:ArrayOfAnyType" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ArrayOfAnyType">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="anyType" nillable="true" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfStateCheckReportSheetSummaryItem">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="StateCheckReportSheetSummaryItem" nillable="true" type="tns:StateCheckReportSheetSummaryItem" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="StateCheckReportSheetSummaryItem">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Ean" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="Id" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfStateCheckReportSheetItemHistory">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="StateCheckReportSheetItemHistory" nillable="true" type="tns:StateCheckReportSheetItemHistory" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetSoldItemsByStmaIds">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="stmaIds" type="tns:ArrayOfInt" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateFrom" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateTo" type="s:dateTime" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="SaleItemSale">
+        <s:sequence>
+          <s:element minOccurs="1" maxOccurs="1" name="StmaId" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="WzSymbol" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="SaleDocumentSymbol" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="WzValue" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="SaleValue" type="s:double" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfSaleItemSale">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="SaleItemSale" nillable="true" type="tns:SaleItemSale" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetSoldItemsByStmaIdsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetSoldItemsByStmaIdsResult" type="tns:ArrayOfSaleItemSale" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetItemsByStmaIds">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="stmaIds" type="tns:ArrayOfInt" />
+            <s:element minOccurs="0" maxOccurs="1" name="bookstore" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="onlyDirectSupplies" type="s:boolean" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfItemStateFromKonrRetailPrice">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="ItemStateFromKonrRetailPrice" nillable="true" type="tns:ItemStateFromKonrRetailPrice" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ItemStateFromKonrRetailPrice">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:ItemStateFromKonr">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="RetailPrice" type="s:double" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="GetItemsByStmaIdsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetItemsByStmaIdsResult" type="tns:ArrayOfItemStateFromKonrRetailPrice" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetItemsStates">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="eans" type="tns:ArrayOfString" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateFrom" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateTo" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="noDeposit" type="s:boolean" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfItemAvailabilityWithPrice">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="ItemAvailabilityWithPrice" nillable="true" type="tns:ItemAvailabilityWithPrice" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ItemAvailabilityWithPrice">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:ItemAvailability">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="NetPrice" type="s:double" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="GetItemsStatesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetItemsStatesResult" type="tns:ArrayOfItemAvailabilityWithPrice" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetFullStatesByEans">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="store" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="eans" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="State">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="KsName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="MagaName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="InmaIndex" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="InmaName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Ean" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="NetPrice" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="NetValue" type="s:double" />
+          <s:element minOccurs="0" maxOccurs="1" name="DoobSymbol" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="StateDate" type="s:dateTime" />
+          <s:element minOccurs="0" maxOccurs="1" name="KonrName" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="StmaId" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="PreviousSourceStore" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfState">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="State" nillable="true" type="tns:State" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetFullStatesByEansResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetFullStatesByEansResult" type="tns:ArrayOfState" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetFullStates">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="store" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="deposit" type="s:boolean" />
+            <s:element minOccurs="1" maxOccurs="1" name="from23" type="s:boolean" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateFrom" nillable="true" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateTo" nillable="true" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="minPrice" type="s:double" />
+            <s:element minOccurs="1" maxOccurs="1" name="maxPrice" type="s:double" />
+            <s:element minOccurs="0" maxOccurs="1" name="doobSymbol" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="konrSymbol" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="inmaName" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="inmaIndex" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="eansList" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetFullStatesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetFullStatesResult" type="tns:ArrayOfState" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ArrayOfPurchaseReportItem" nillable="true" type="tns:ArrayOfPurchaseReportItem" />
+      <s:element name="ArrayOfItemAvailability" nillable="true" type="tns:ArrayOfItemAvailability" />
+      <s:element name="double" type="s:double" />
+      <s:element name="ArrayOfItemStateFromKonr" nillable="true" type="tns:ArrayOfItemStateFromKonr" />
+      <s:element name="ArrayOfInt" nillable="true" type="tns:ArrayOfInt" />
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="CreatePurchaseReportSoapIn">
+    <wsdl:part name="parameters" element="tns:CreatePurchaseReport" />
+  </wsdl:message>
+  <wsdl:message name="CreatePurchaseReportSoapOut">
+    <wsdl:part name="parameters" element="tns:CreatePurchaseReportResponse" />
+  </wsdl:message>
+  <wsdl:message name="QuickCheckStatesSoapIn">
+    <wsdl:part name="parameters" element="tns:QuickCheckStates" />
+  </wsdl:message>
+  <wsdl:message name="QuickCheckStatesSoapOut">
+    <wsdl:part name="parameters" element="tns:QuickCheckStatesResponse" />
+  </wsdl:message>
+  <wsdl:message name="LastNDaysPurchaseValueSoapIn">
+    <wsdl:part name="parameters" element="tns:LastNDaysPurchaseValue" />
+  </wsdl:message>
+  <wsdl:message name="LastNDaysPurchaseValueSoapOut">
+    <wsdl:part name="parameters" element="tns:LastNDaysPurchaseValueResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetItemStatesIsStoresSoapIn">
+    <wsdl:part name="parameters" element="tns:GetItemStatesIsStores" />
+  </wsdl:message>
+  <wsdl:message name="GetItemStatesIsStoresSoapOut">
+    <wsdl:part name="parameters" element="tns:GetItemStatesIsStoresResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetItemStateInStoreSoapIn">
+    <wsdl:part name="parameters" element="tns:GetItemStateInStore" />
+  </wsdl:message>
+  <wsdl:message name="GetItemStateInStoreSoapOut">
+    <wsdl:part name="parameters" element="tns:GetItemStateInStoreResponse" />
+  </wsdl:message>
+  <wsdl:message name="FindAllStatesSoapIn">
+    <wsdl:part name="parameters" element="tns:FindAllStates" />
+  </wsdl:message>
+  <wsdl:message name="FindAllStatesSoapOut">
+    <wsdl:part name="parameters" element="tns:FindAllStatesResponse" />
+  </wsdl:message>
+  <wsdl:message name="CheckStatesSoapIn">
+    <wsdl:part name="parameters" element="tns:CheckStates" />
+  </wsdl:message>
+  <wsdl:message name="CheckStatesSoapOut">
+    <wsdl:part name="parameters" element="tns:CheckStatesResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetSoldItemsByStmaIdsSoapIn">
+    <wsdl:part name="parameters" element="tns:GetSoldItemsByStmaIds" />
+  </wsdl:message>
+  <wsdl:message name="GetSoldItemsByStmaIdsSoapOut">
+    <wsdl:part name="parameters" element="tns:GetSoldItemsByStmaIdsResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetItemsByStmaIdsSoapIn">
+    <wsdl:part name="parameters" element="tns:GetItemsByStmaIds" />
+  </wsdl:message>
+  <wsdl:message name="GetItemsByStmaIdsSoapOut">
+    <wsdl:part name="parameters" element="tns:GetItemsByStmaIdsResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetItemsStatesSoapIn">
+    <wsdl:part name="parameters" element="tns:GetItemsStates" />
+  </wsdl:message>
+  <wsdl:message name="GetItemsStatesSoapOut">
+    <wsdl:part name="parameters" element="tns:GetItemsStatesResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetFullStatesByEansSoapIn">
+    <wsdl:part name="parameters" element="tns:GetFullStatesByEans" />
+  </wsdl:message>
+  <wsdl:message name="GetFullStatesByEansSoapOut">
+    <wsdl:part name="parameters" element="tns:GetFullStatesByEansResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetFullStatesSoapIn">
+    <wsdl:part name="parameters" element="tns:GetFullStates" />
+  </wsdl:message>
+  <wsdl:message name="GetFullStatesSoapOut">
+    <wsdl:part name="parameters" element="tns:GetFullStatesResponse" />
+  </wsdl:message>
+  <wsdl:message name="CreatePurchaseReportHttpGetIn">
+    <wsdl:part name="dateFrom" type="s:string" />
+    <wsdl:part name="dateTo" type="s:string" />
+    <wsdl:part name="konrSymbol" type="s:string" />
+    <wsdl:part name="magaName" type="s:string" />
+    <wsdl:part name="doobSymbol" type="s:string" />
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="CreatePurchaseReportHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfPurchaseReportItem" />
+  </wsdl:message>
+  <wsdl:message name="QuickCheckStatesHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="QuickCheckStatesHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfItemAvailability" />
+  </wsdl:message>
+  <wsdl:message name="LastNDaysPurchaseValueHttpGetIn">
+    <wsdl:part name="storeTetaCode" type="s:string" />
+    <wsdl:part name="N" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="LastNDaysPurchaseValueHttpGetOut">
+    <wsdl:part name="Body" element="tns:double" />
+  </wsdl:message>
+  <wsdl:message name="GetItemStateInStoreHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="storeTetaCode" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetItemStateInStoreHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfItemStateFromKonr" />
+  </wsdl:message>
+  <wsdl:message name="FindAllStatesHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="tetaMagaCode" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="FindAllStatesHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfInt" />
+  </wsdl:message>
+  <wsdl:message name="CreatePurchaseReportHttpPostIn">
+    <wsdl:part name="dateFrom" type="s:string" />
+    <wsdl:part name="dateTo" type="s:string" />
+    <wsdl:part name="konrSymbol" type="s:string" />
+    <wsdl:part name="magaName" type="s:string" />
+    <wsdl:part name="doobSymbol" type="s:string" />
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="CreatePurchaseReportHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfPurchaseReportItem" />
+  </wsdl:message>
+  <wsdl:message name="QuickCheckStatesHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="QuickCheckStatesHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfItemAvailability" />
+  </wsdl:message>
+  <wsdl:message name="LastNDaysPurchaseValueHttpPostIn">
+    <wsdl:part name="storeTetaCode" type="s:string" />
+    <wsdl:part name="N" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="LastNDaysPurchaseValueHttpPostOut">
+    <wsdl:part name="Body" element="tns:double" />
+  </wsdl:message>
+  <wsdl:message name="GetItemStateInStoreHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="storeTetaCode" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetItemStateInStoreHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfItemStateFromKonr" />
+  </wsdl:message>
+  <wsdl:message name="FindAllStatesHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="tetaMagaCode" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="FindAllStatesHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfInt" />
+  </wsdl:message>
+  <wsdl:portType name="StateCheckerServiceSoap">
+    <wsdl:operation name="CreatePurchaseReport">
+      <wsdl:input message="tns:CreatePurchaseReportSoapIn" />
+      <wsdl:output message="tns:CreatePurchaseReportSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="QuickCheckStates">
+      <wsdl:input message="tns:QuickCheckStatesSoapIn" />
+      <wsdl:output message="tns:QuickCheckStatesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="LastNDaysPurchaseValue">
+      <wsdl:input message="tns:LastNDaysPurchaseValueSoapIn" />
+      <wsdl:output message="tns:LastNDaysPurchaseValueSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStatesIsStores">
+      <wsdl:input message="tns:GetItemStatesIsStoresSoapIn" />
+      <wsdl:output message="tns:GetItemStatesIsStoresSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStateInStore">
+      <wsdl:input message="tns:GetItemStateInStoreSoapIn" />
+      <wsdl:output message="tns:GetItemStateInStoreSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="FindAllStates">
+      <wsdl:input message="tns:FindAllStatesSoapIn" />
+      <wsdl:output message="tns:FindAllStatesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="CheckStates">
+      <wsdl:input message="tns:CheckStatesSoapIn" />
+      <wsdl:output message="tns:CheckStatesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetSoldItemsByStmaIds">
+      <wsdl:input message="tns:GetSoldItemsByStmaIdsSoapIn" />
+      <wsdl:output message="tns:GetSoldItemsByStmaIdsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetItemsByStmaIds">
+      <wsdl:input message="tns:GetItemsByStmaIdsSoapIn" />
+      <wsdl:output message="tns:GetItemsByStmaIdsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetItemsStates">
+      <wsdl:input message="tns:GetItemsStatesSoapIn" />
+      <wsdl:output message="tns:GetItemsStatesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetFullStatesByEans">
+      <wsdl:input message="tns:GetFullStatesByEansSoapIn" />
+      <wsdl:output message="tns:GetFullStatesByEansSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetFullStates">
+      <wsdl:input message="tns:GetFullStatesSoapIn" />
+      <wsdl:output message="tns:GetFullStatesSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="StateCheckerServiceHttpGet">
+    <wsdl:operation name="CreatePurchaseReport">
+      <wsdl:input message="tns:CreatePurchaseReportHttpGetIn" />
+      <wsdl:output message="tns:CreatePurchaseReportHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="QuickCheckStates">
+      <wsdl:input message="tns:QuickCheckStatesHttpGetIn" />
+      <wsdl:output message="tns:QuickCheckStatesHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="LastNDaysPurchaseValue">
+      <wsdl:input message="tns:LastNDaysPurchaseValueHttpGetIn" />
+      <wsdl:output message="tns:LastNDaysPurchaseValueHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStateInStore">
+      <wsdl:input message="tns:GetItemStateInStoreHttpGetIn" />
+      <wsdl:output message="tns:GetItemStateInStoreHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="FindAllStates">
+      <wsdl:input message="tns:FindAllStatesHttpGetIn" />
+      <wsdl:output message="tns:FindAllStatesHttpGetOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="StateCheckerServiceHttpPost">
+    <wsdl:operation name="CreatePurchaseReport">
+      <wsdl:input message="tns:CreatePurchaseReportHttpPostIn" />
+      <wsdl:output message="tns:CreatePurchaseReportHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="QuickCheckStates">
+      <wsdl:input message="tns:QuickCheckStatesHttpPostIn" />
+      <wsdl:output message="tns:QuickCheckStatesHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="LastNDaysPurchaseValue">
+      <wsdl:input message="tns:LastNDaysPurchaseValueHttpPostIn" />
+      <wsdl:output message="tns:LastNDaysPurchaseValueHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStateInStore">
+      <wsdl:input message="tns:GetItemStateInStoreHttpPostIn" />
+      <wsdl:output message="tns:GetItemStateInStoreHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="FindAllStates">
+      <wsdl:input message="tns:FindAllStatesHttpPostIn" />
+      <wsdl:output message="tns:FindAllStatesHttpPostOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="StateCheckerServiceSoap" type="tns:StateCheckerServiceSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="CreatePurchaseReport">
+      <soap:operation soapAction="http://tempuri.org/CreatePurchaseReport" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="QuickCheckStates">
+      <soap:operation soapAction="http://tempuri.org/QuickCheckStates" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LastNDaysPurchaseValue">
+      <soap:operation soapAction="http://tempuri.org/LastNDaysPurchaseValue" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStatesIsStores">
+      <soap:operation soapAction="http://tempuri.org/GetItemStatesIsStores" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStateInStore">
+      <soap:operation soapAction="http://tempuri.org/GetItemStateInStore" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="FindAllStates">
+      <soap:operation soapAction="http://tempuri.org/FindAllStates" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CheckStates">
+      <soap:operation soapAction="http://tempuri.org/CheckStates" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetSoldItemsByStmaIds">
+      <soap:operation soapAction="http://tempuri.org/GetSoldItemsByStmaIds" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemsByStmaIds">
+      <soap:operation soapAction="http://tempuri.org/GetItemsByStmaIds" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemsStates">
+      <soap:operation soapAction="http://tempuri.org/GetItemsStates" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetFullStatesByEans">
+      <soap:operation soapAction="http://tempuri.org/GetFullStatesByEans" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetFullStates">
+      <soap:operation soapAction="http://tempuri.org/GetFullStates" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="StateCheckerServiceSoap12" type="tns:StateCheckerServiceSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="CreatePurchaseReport">
+      <soap12:operation soapAction="http://tempuri.org/CreatePurchaseReport" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="QuickCheckStates">
+      <soap12:operation soapAction="http://tempuri.org/QuickCheckStates" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LastNDaysPurchaseValue">
+      <soap12:operation soapAction="http://tempuri.org/LastNDaysPurchaseValue" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStatesIsStores">
+      <soap12:operation soapAction="http://tempuri.org/GetItemStatesIsStores" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStateInStore">
+      <soap12:operation soapAction="http://tempuri.org/GetItemStateInStore" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="FindAllStates">
+      <soap12:operation soapAction="http://tempuri.org/FindAllStates" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CheckStates">
+      <soap12:operation soapAction="http://tempuri.org/CheckStates" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetSoldItemsByStmaIds">
+      <soap12:operation soapAction="http://tempuri.org/GetSoldItemsByStmaIds" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemsByStmaIds">
+      <soap12:operation soapAction="http://tempuri.org/GetItemsByStmaIds" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemsStates">
+      <soap12:operation soapAction="http://tempuri.org/GetItemsStates" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetFullStatesByEans">
+      <soap12:operation soapAction="http://tempuri.org/GetFullStatesByEans" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetFullStates">
+      <soap12:operation soapAction="http://tempuri.org/GetFullStates" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="StateCheckerServiceHttpGet" type="tns:StateCheckerServiceHttpGet">
+    <http:binding verb="GET" />
+    <wsdl:operation name="CreatePurchaseReport">
+      <http:operation location="/CreatePurchaseReport" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="QuickCheckStates">
+      <http:operation location="/QuickCheckStates" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LastNDaysPurchaseValue">
+      <http:operation location="/LastNDaysPurchaseValue" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStateInStore">
+      <http:operation location="/GetItemStateInStore" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="FindAllStates">
+      <http:operation location="/FindAllStates" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="StateCheckerServiceHttpPost" type="tns:StateCheckerServiceHttpPost">
+    <http:binding verb="POST" />
+    <wsdl:operation name="CreatePurchaseReport">
+      <http:operation location="/CreatePurchaseReport" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="QuickCheckStates">
+      <http:operation location="/QuickCheckStates" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LastNDaysPurchaseValue">
+      <http:operation location="/LastNDaysPurchaseValue" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetItemStateInStore">
+      <http:operation location="/GetItemStateInStore" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="FindAllStates">
+      <http:operation location="/FindAllStates" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="StateCheckerService">
+    <wsdl:port name="StateCheckerServiceSoap" binding="tns:StateCheckerServiceSoap">
+      <soap:address location="http://localhost:59172/StateCheckerService.asmx" />
+    </wsdl:port>
+    <wsdl:port name="StateCheckerServiceSoap12" binding="tns:StateCheckerServiceSoap12">
+      <soap12:address location="http://localhost:59172/StateCheckerService.asmx" />
+    </wsdl:port>
+    <wsdl:port name="StateCheckerServiceHttpGet" binding="tns:StateCheckerServiceHttpGet">
+      <http:address location="http://localhost:59172/StateCheckerService.asmx" />
+    </wsdl:port>
+    <wsdl:port name="StateCheckerServiceHttpPost" binding="tns:StateCheckerServiceHttpPost">
+      <http:address location="http://localhost:59172/StateCheckerService.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

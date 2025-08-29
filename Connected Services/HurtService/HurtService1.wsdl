@@ -1,0 +1,1980 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://tempuri.org/" xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <s:element name="BookdbCreateIndex">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="title" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="author" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="publisher" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="imgUrl" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="year" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="description" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="cover" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="price" type="s:double" />
+            <s:element minOccurs="1" maxOccurs="1" name="vat" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="categories" type="tns:ArrayOfReactSelectItem" />
+            <s:element minOccurs="0" maxOccurs="1" name="thematic" type="tns:ReactSelectItem" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfReactSelectItem">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="ReactSelectItem" nillable="true" type="tns:ReactSelectItem" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ReactSelectItem">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="label" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="value" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="BookdbCreateIndexResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="BookdbCreateIndexResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="BookdbGetIndex">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="BookdbGetIndexResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="BookdbGetIndexResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="BookdbUpdateIndex">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="price" type="s:double" />
+            <s:element minOccurs="1" maxOccurs="1" name="vat" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="year" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="title" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="author" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="publisher" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="imgUrl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="description" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="BookdbUpdateIndexResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="BookdbUpdateIndexResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="BookdbGetAllCategories">
+        <s:complexType />
+      </s:element>
+      <s:element name="BookdbGetAllCategoriesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="BookdbGetAllCategoriesResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="BookdbGetAllThematics">
+        <s:complexType />
+      </s:element>
+      <s:element name="BookdbGetAllThematicsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="BookdbGetAllThematicsResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="BookdbCheckEan">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="BookdbCheckEanResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="BookdbCheckEanResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAzymutPrices">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="indexes" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfString">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="string" nillable="true" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="AzymutPrices">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Index" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Price" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Vat" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="RetailPrice" type="s:double" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfAzymutPrices">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="AzymutPrices" nillable="true" type="tns:AzymutPrices" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetAzymutPricesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetAzymutPricesResult" type="tns:ArrayOfAzymutPrices" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="UpdateAzymutPrices">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="indexPrices" type="tns:ArrayOfAzymutPrices" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="UpdateAzymutPricesResponse">
+        <s:complexType />
+      </s:element>
+      <s:element name="UpdateAzymutAvailability">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="items" type="tns:ArrayOfAzymutIndexToAvailability" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfAzymutIndexToAvailability">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="AzymutIndexToAvailability" nillable="true" type="tns:AzymutIndexToAvailability" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="AzymutIndexToAvailability">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Index" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Availability" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="UpdateAzymutAvailabilityResponse">
+        <s:complexType />
+      </s:element>
+      <s:element name="AddAzymutIndex">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="index" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="AddAzymutIndexResponse">
+        <s:complexType />
+      </s:element>
+      <s:element name="AddAzymutIndexes">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="list" type="tns:ArrayOfAzymutEanToIndex" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfAzymutEanToIndex">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="AzymutEanToIndex" nillable="true" type="tns:AzymutEanToIndex" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="AzymutEanToIndex">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Ean" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Index" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="AddAzymutIndexesResponse">
+        <s:complexType />
+      </s:element>
+      <s:element name="AzymutGetIndexFromEan">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="AzymutGetIndexFromEanResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="AzymutGetIndexFromEanResult" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="AzymutGetEanFromIndex">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="index" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="AzymutGetEanFromIndexResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="AzymutGetEanFromIndexResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAzymutIndex">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAzymutIndexResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetAzymutIndexResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAteneumIndexes">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ids" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="WSAteneumIndex">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Id" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Ean" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfWSAteneumIndex">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="WSAteneumIndex" nillable="true" type="tns:WSAteneumIndex" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetAteneumIndexesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetAteneumIndexesResult" type="tns:ArrayOfWSAteneumIndex" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAteneumIndex">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAteneumIndexResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetAteneumIndexResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAteneumMapping">
+        <s:complexType />
+      </s:element>
+      <s:complexType name="WsAteneumMapping">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="AteneumLvl1" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="AteneumLvl2" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="AteneumLvl3" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="BookdbThematics" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="BookdbCategory" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfWsAteneumMapping">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="WsAteneumMapping" nillable="true" type="tns:WsAteneumMapping" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetAteneumMappingResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetAteneumMappingResult" type="tns:ArrayOfWsAteneumMapping" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="UpdateAteneumHash">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="id" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="newHash" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="UpdateAteneumHashResponse">
+        <s:complexType />
+      </s:element>
+      <s:element name="FulltextSearch">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="query" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="token" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="FulltextSearchResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="FulltextSearchResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetIndexesByAuthor">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="nameAndSurname" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="token" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetIndexesByAuthorResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetIndexesByAuthorResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetKPAvailability">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetKPAvailabilityResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetKPAvailabilityResult" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetGamesToplist">
+        <s:complexType />
+      </s:element>
+      <s:element name="GetGamesToplistResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetGamesToplistResult" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetWarehousesAvailability">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="eans" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="StockAvailability">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Ean" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Name" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="IsAvailable" type="s:boolean" />
+          <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="Description" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="LastCheckTime" nillable="true" type="s:dateTime" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfStockAvailability">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="StockAvailability" nillable="true" type="tns:StockAvailability" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetWarehousesAvailabilityResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetWarehousesAvailabilityResult" type="tns:ArrayOfStockAvailability" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetPublisherDiscounts">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="publisherName" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="PublisherDiscounts">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Publisher" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Warehouse" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Discount" type="s:decimal" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfPublisherDiscounts">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="PublisherDiscounts" nillable="true" type="tns:PublisherDiscounts" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetPublisherDiscountsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetPublisherDiscountsResult" type="tns:ArrayOfPublisherDiscounts" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SetReminderHS">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="token" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SetReminderHSResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="SetReminderHSResult" type="s:boolean" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SetReminder">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="userEmail" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="deletionDateAddDays" nillable="true" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="onlyHighState" type="s:boolean" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SetReminderResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="SetReminderResult" type="s:boolean" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="AddNoImageIndex">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ean" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="AddNoImageIndexResponse">
+        <s:complexType />
+      </s:element>
+      <s:element name="anyType" nillable="true" />
+      <s:element name="ArrayOfString" nillable="true" type="tns:ArrayOfString" />
+      <s:element name="string" nillable="true" type="s:string" />
+      <s:element name="ArrayOfWsAteneumMapping" nillable="true" type="tns:ArrayOfWsAteneumMapping" />
+      <s:element name="ArrayOfPublisherDiscounts" nillable="true" type="tns:ArrayOfPublisherDiscounts" />
+      <s:element name="boolean" type="s:boolean" />
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="BookdbCreateIndexSoapIn">
+    <wsdl:part name="parameters" element="tns:BookdbCreateIndex" />
+  </wsdl:message>
+  <wsdl:message name="BookdbCreateIndexSoapOut">
+    <wsdl:part name="parameters" element="tns:BookdbCreateIndexResponse" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetIndexSoapIn">
+    <wsdl:part name="parameters" element="tns:BookdbGetIndex" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetIndexSoapOut">
+    <wsdl:part name="parameters" element="tns:BookdbGetIndexResponse" />
+  </wsdl:message>
+  <wsdl:message name="BookdbUpdateIndexSoapIn">
+    <wsdl:part name="parameters" element="tns:BookdbUpdateIndex" />
+  </wsdl:message>
+  <wsdl:message name="BookdbUpdateIndexSoapOut">
+    <wsdl:part name="parameters" element="tns:BookdbUpdateIndexResponse" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetAllCategoriesSoapIn">
+    <wsdl:part name="parameters" element="tns:BookdbGetAllCategories" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetAllCategoriesSoapOut">
+    <wsdl:part name="parameters" element="tns:BookdbGetAllCategoriesResponse" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetAllThematicsSoapIn">
+    <wsdl:part name="parameters" element="tns:BookdbGetAllThematics" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetAllThematicsSoapOut">
+    <wsdl:part name="parameters" element="tns:BookdbGetAllThematicsResponse" />
+  </wsdl:message>
+  <wsdl:message name="BookdbCheckEanSoapIn">
+    <wsdl:part name="parameters" element="tns:BookdbCheckEan" />
+  </wsdl:message>
+  <wsdl:message name="BookdbCheckEanSoapOut">
+    <wsdl:part name="parameters" element="tns:BookdbCheckEanResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetAzymutPricesSoapIn">
+    <wsdl:part name="parameters" element="tns:GetAzymutPrices" />
+  </wsdl:message>
+  <wsdl:message name="GetAzymutPricesSoapOut">
+    <wsdl:part name="parameters" element="tns:GetAzymutPricesResponse" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAzymutPricesSoapIn">
+    <wsdl:part name="parameters" element="tns:UpdateAzymutPrices" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAzymutPricesSoapOut">
+    <wsdl:part name="parameters" element="tns:UpdateAzymutPricesResponse" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAzymutAvailabilitySoapIn">
+    <wsdl:part name="parameters" element="tns:UpdateAzymutAvailability" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAzymutAvailabilitySoapOut">
+    <wsdl:part name="parameters" element="tns:UpdateAzymutAvailabilityResponse" />
+  </wsdl:message>
+  <wsdl:message name="AddAzymutIndexSoapIn">
+    <wsdl:part name="parameters" element="tns:AddAzymutIndex" />
+  </wsdl:message>
+  <wsdl:message name="AddAzymutIndexSoapOut">
+    <wsdl:part name="parameters" element="tns:AddAzymutIndexResponse" />
+  </wsdl:message>
+  <wsdl:message name="AddAzymutIndexesSoapIn">
+    <wsdl:part name="parameters" element="tns:AddAzymutIndexes" />
+  </wsdl:message>
+  <wsdl:message name="AddAzymutIndexesSoapOut">
+    <wsdl:part name="parameters" element="tns:AddAzymutIndexesResponse" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetIndexFromEanSoapIn">
+    <wsdl:part name="parameters" element="tns:AzymutGetIndexFromEan" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetIndexFromEanSoapOut">
+    <wsdl:part name="parameters" element="tns:AzymutGetIndexFromEanResponse" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetEanFromIndexSoapIn">
+    <wsdl:part name="parameters" element="tns:AzymutGetEanFromIndex" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetEanFromIndexSoapOut">
+    <wsdl:part name="parameters" element="tns:AzymutGetEanFromIndexResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetAzymutIndexSoapIn">
+    <wsdl:part name="parameters" element="tns:GetAzymutIndex" />
+  </wsdl:message>
+  <wsdl:message name="GetAzymutIndexSoapOut">
+    <wsdl:part name="parameters" element="tns:GetAzymutIndexResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumIndexesSoapIn">
+    <wsdl:part name="parameters" element="tns:GetAteneumIndexes" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumIndexesSoapOut">
+    <wsdl:part name="parameters" element="tns:GetAteneumIndexesResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumIndexSoapIn">
+    <wsdl:part name="parameters" element="tns:GetAteneumIndex" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumIndexSoapOut">
+    <wsdl:part name="parameters" element="tns:GetAteneumIndexResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumMappingSoapIn">
+    <wsdl:part name="parameters" element="tns:GetAteneumMapping" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumMappingSoapOut">
+    <wsdl:part name="parameters" element="tns:GetAteneumMappingResponse" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAteneumHashSoapIn">
+    <wsdl:part name="parameters" element="tns:UpdateAteneumHash" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAteneumHashSoapOut">
+    <wsdl:part name="parameters" element="tns:UpdateAteneumHashResponse" />
+  </wsdl:message>
+  <wsdl:message name="FulltextSearchSoapIn">
+    <wsdl:part name="parameters" element="tns:FulltextSearch" />
+  </wsdl:message>
+  <wsdl:message name="FulltextSearchSoapOut">
+    <wsdl:part name="parameters" element="tns:FulltextSearchResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetIndexesByAuthorSoapIn">
+    <wsdl:part name="parameters" element="tns:GetIndexesByAuthor" />
+  </wsdl:message>
+  <wsdl:message name="GetIndexesByAuthorSoapOut">
+    <wsdl:part name="parameters" element="tns:GetIndexesByAuthorResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetKPAvailabilitySoapIn">
+    <wsdl:part name="parameters" element="tns:GetKPAvailability" />
+  </wsdl:message>
+  <wsdl:message name="GetKPAvailabilitySoapOut">
+    <wsdl:part name="parameters" element="tns:GetKPAvailabilityResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetGamesToplistSoapIn">
+    <wsdl:part name="parameters" element="tns:GetGamesToplist" />
+  </wsdl:message>
+  <wsdl:message name="GetGamesToplistSoapOut">
+    <wsdl:part name="parameters" element="tns:GetGamesToplistResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetWarehousesAvailabilitySoapIn">
+    <wsdl:part name="parameters" element="tns:GetWarehousesAvailability" />
+  </wsdl:message>
+  <wsdl:message name="GetWarehousesAvailabilitySoapOut">
+    <wsdl:part name="parameters" element="tns:GetWarehousesAvailabilityResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetPublisherDiscountsSoapIn">
+    <wsdl:part name="parameters" element="tns:GetPublisherDiscounts" />
+  </wsdl:message>
+  <wsdl:message name="GetPublisherDiscountsSoapOut">
+    <wsdl:part name="parameters" element="tns:GetPublisherDiscountsResponse" />
+  </wsdl:message>
+  <wsdl:message name="SetReminderHSSoapIn">
+    <wsdl:part name="parameters" element="tns:SetReminderHS" />
+  </wsdl:message>
+  <wsdl:message name="SetReminderHSSoapOut">
+    <wsdl:part name="parameters" element="tns:SetReminderHSResponse" />
+  </wsdl:message>
+  <wsdl:message name="SetReminderSoapIn">
+    <wsdl:part name="parameters" element="tns:SetReminder" />
+  </wsdl:message>
+  <wsdl:message name="SetReminderSoapOut">
+    <wsdl:part name="parameters" element="tns:SetReminderResponse" />
+  </wsdl:message>
+  <wsdl:message name="AddNoImageIndexSoapIn">
+    <wsdl:part name="parameters" element="tns:AddNoImageIndex" />
+  </wsdl:message>
+  <wsdl:message name="AddNoImageIndexSoapOut">
+    <wsdl:part name="parameters" element="tns:AddNoImageIndexResponse" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetIndexHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetIndexHttpGetOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="BookdbUpdateIndexHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="price" type="s:string" />
+    <wsdl:part name="vat" type="s:string" />
+    <wsdl:part name="year" type="s:string" />
+    <wsdl:part name="title" type="s:string" />
+    <wsdl:part name="author" type="s:string" />
+    <wsdl:part name="publisher" type="s:string" />
+    <wsdl:part name="imgUrl" type="s:string" />
+    <wsdl:part name="description" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="BookdbUpdateIndexHttpGetOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetAllCategoriesHttpGetIn" />
+  <wsdl:message name="BookdbGetAllCategoriesHttpGetOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetAllThematicsHttpGetIn" />
+  <wsdl:message name="BookdbGetAllThematicsHttpGetOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="BookdbCheckEanHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="BookdbCheckEanHttpGetOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="AddAzymutIndexHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="index" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="AddAzymutIndexHttpGetOut" />
+  <wsdl:message name="AzymutGetIndexFromEanHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetIndexFromEanHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfString" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetEanFromIndexHttpGetIn">
+    <wsdl:part name="index" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetEanFromIndexHttpGetOut">
+    <wsdl:part name="Body" element="tns:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAzymutIndexHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAzymutIndexHttpGetOut">
+    <wsdl:part name="Body" element="tns:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumIndexHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumIndexHttpGetOut">
+    <wsdl:part name="Body" element="tns:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumMappingHttpGetIn" />
+  <wsdl:message name="GetAteneumMappingHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfWsAteneumMapping" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAteneumHashHttpGetIn">
+    <wsdl:part name="id" type="s:string" />
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="newHash" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAteneumHashHttpGetOut" />
+  <wsdl:message name="FulltextSearchHttpGetIn">
+    <wsdl:part name="query" type="s:string" />
+    <wsdl:part name="token" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="FulltextSearchHttpGetOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="GetIndexesByAuthorHttpGetIn">
+    <wsdl:part name="nameAndSurname" type="s:string" />
+    <wsdl:part name="token" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetIndexesByAuthorHttpGetOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="GetKPAvailabilityHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetKPAvailabilityHttpGetOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="GetGamesToplistHttpGetIn" />
+  <wsdl:message name="GetGamesToplistHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfString" />
+  </wsdl:message>
+  <wsdl:message name="GetPublisherDiscountsHttpGetIn">
+    <wsdl:part name="publisherName" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetPublisherDiscountsHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfPublisherDiscounts" />
+  </wsdl:message>
+  <wsdl:message name="SetReminderHSHttpGetIn">
+    <wsdl:part name="token" type="s:string" />
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="SetReminderHSHttpGetOut">
+    <wsdl:part name="Body" element="tns:boolean" />
+  </wsdl:message>
+  <wsdl:message name="AddNoImageIndexHttpGetIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="AddNoImageIndexHttpGetOut" />
+  <wsdl:message name="BookdbGetIndexHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetIndexHttpPostOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="BookdbUpdateIndexHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="price" type="s:string" />
+    <wsdl:part name="vat" type="s:string" />
+    <wsdl:part name="year" type="s:string" />
+    <wsdl:part name="title" type="s:string" />
+    <wsdl:part name="author" type="s:string" />
+    <wsdl:part name="publisher" type="s:string" />
+    <wsdl:part name="imgUrl" type="s:string" />
+    <wsdl:part name="description" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="BookdbUpdateIndexHttpPostOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetAllCategoriesHttpPostIn" />
+  <wsdl:message name="BookdbGetAllCategoriesHttpPostOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="BookdbGetAllThematicsHttpPostIn" />
+  <wsdl:message name="BookdbGetAllThematicsHttpPostOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="BookdbCheckEanHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="BookdbCheckEanHttpPostOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="AddAzymutIndexHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="index" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="AddAzymutIndexHttpPostOut" />
+  <wsdl:message name="AzymutGetIndexFromEanHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetIndexFromEanHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfString" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetEanFromIndexHttpPostIn">
+    <wsdl:part name="index" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="AzymutGetEanFromIndexHttpPostOut">
+    <wsdl:part name="Body" element="tns:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAzymutIndexHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAzymutIndexHttpPostOut">
+    <wsdl:part name="Body" element="tns:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumIndexHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumIndexHttpPostOut">
+    <wsdl:part name="Body" element="tns:string" />
+  </wsdl:message>
+  <wsdl:message name="GetAteneumMappingHttpPostIn" />
+  <wsdl:message name="GetAteneumMappingHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfWsAteneumMapping" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAteneumHashHttpPostIn">
+    <wsdl:part name="id" type="s:string" />
+    <wsdl:part name="ean" type="s:string" />
+    <wsdl:part name="newHash" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="UpdateAteneumHashHttpPostOut" />
+  <wsdl:message name="FulltextSearchHttpPostIn">
+    <wsdl:part name="query" type="s:string" />
+    <wsdl:part name="token" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="FulltextSearchHttpPostOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="GetIndexesByAuthorHttpPostIn">
+    <wsdl:part name="nameAndSurname" type="s:string" />
+    <wsdl:part name="token" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetIndexesByAuthorHttpPostOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="GetKPAvailabilityHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetKPAvailabilityHttpPostOut">
+    <wsdl:part name="Body" element="tns:anyType" />
+  </wsdl:message>
+  <wsdl:message name="GetGamesToplistHttpPostIn" />
+  <wsdl:message name="GetGamesToplistHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfString" />
+  </wsdl:message>
+  <wsdl:message name="GetPublisherDiscountsHttpPostIn">
+    <wsdl:part name="publisherName" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetPublisherDiscountsHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfPublisherDiscounts" />
+  </wsdl:message>
+  <wsdl:message name="SetReminderHSHttpPostIn">
+    <wsdl:part name="token" type="s:string" />
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="SetReminderHSHttpPostOut">
+    <wsdl:part name="Body" element="tns:boolean" />
+  </wsdl:message>
+  <wsdl:message name="AddNoImageIndexHttpPostIn">
+    <wsdl:part name="ean" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="AddNoImageIndexHttpPostOut" />
+  <wsdl:portType name="HurtServiceSoap">
+    <wsdl:operation name="BookdbCreateIndex">
+      <wsdl:input message="tns:BookdbCreateIndexSoapIn" />
+      <wsdl:output message="tns:BookdbCreateIndexSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetIndex">
+      <wsdl:input message="tns:BookdbGetIndexSoapIn" />
+      <wsdl:output message="tns:BookdbGetIndexSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbUpdateIndex">
+      <wsdl:input message="tns:BookdbUpdateIndexSoapIn" />
+      <wsdl:output message="tns:BookdbUpdateIndexSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllCategories">
+      <wsdl:input message="tns:BookdbGetAllCategoriesSoapIn" />
+      <wsdl:output message="tns:BookdbGetAllCategoriesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllThematics">
+      <wsdl:input message="tns:BookdbGetAllThematicsSoapIn" />
+      <wsdl:output message="tns:BookdbGetAllThematicsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbCheckEan">
+      <wsdl:input message="tns:BookdbCheckEanSoapIn" />
+      <wsdl:output message="tns:BookdbCheckEanSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutPrices">
+      <wsdl:input message="tns:GetAzymutPricesSoapIn" />
+      <wsdl:output message="tns:GetAzymutPricesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAzymutPrices">
+      <wsdl:input message="tns:UpdateAzymutPricesSoapIn" />
+      <wsdl:output message="tns:UpdateAzymutPricesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAzymutAvailability">
+      <wsdl:input message="tns:UpdateAzymutAvailabilitySoapIn" />
+      <wsdl:output message="tns:UpdateAzymutAvailabilitySoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndex">
+      <wsdl:input message="tns:AddAzymutIndexSoapIn" />
+      <wsdl:output message="tns:AddAzymutIndexSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndexes">
+      <wsdl:input message="tns:AddAzymutIndexesSoapIn" />
+      <wsdl:output message="tns:AddAzymutIndexesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetIndexFromEan">
+      <wsdl:input message="tns:AzymutGetIndexFromEanSoapIn" />
+      <wsdl:output message="tns:AzymutGetIndexFromEanSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetEanFromIndex">
+      <wsdl:input message="tns:AzymutGetEanFromIndexSoapIn" />
+      <wsdl:output message="tns:AzymutGetEanFromIndexSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutIndex">
+      <wsdl:input message="tns:GetAzymutIndexSoapIn" />
+      <wsdl:output message="tns:GetAzymutIndexSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndexes">
+      <wsdl:input message="tns:GetAteneumIndexesSoapIn" />
+      <wsdl:output message="tns:GetAteneumIndexesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndex">
+      <wsdl:input message="tns:GetAteneumIndexSoapIn" />
+      <wsdl:output message="tns:GetAteneumIndexSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumMapping">
+      <wsdl:input message="tns:GetAteneumMappingSoapIn" />
+      <wsdl:output message="tns:GetAteneumMappingSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAteneumHash">
+      <wsdl:input message="tns:UpdateAteneumHashSoapIn" />
+      <wsdl:output message="tns:UpdateAteneumHashSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="FulltextSearch">
+      <wsdl:input message="tns:FulltextSearchSoapIn" />
+      <wsdl:output message="tns:FulltextSearchSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetIndexesByAuthor">
+      <wsdl:input message="tns:GetIndexesByAuthorSoapIn" />
+      <wsdl:output message="tns:GetIndexesByAuthorSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetKPAvailability">
+      <wsdl:input message="tns:GetKPAvailabilitySoapIn" />
+      <wsdl:output message="tns:GetKPAvailabilitySoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetGamesToplist">
+      <wsdl:input message="tns:GetGamesToplistSoapIn" />
+      <wsdl:output message="tns:GetGamesToplistSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetWarehousesAvailability">
+      <wsdl:input message="tns:GetWarehousesAvailabilitySoapIn" />
+      <wsdl:output message="tns:GetWarehousesAvailabilitySoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetPublisherDiscounts">
+      <wsdl:input message="tns:GetPublisherDiscountsSoapIn" />
+      <wsdl:output message="tns:GetPublisherDiscountsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SetReminderHS">
+      <wsdl:input message="tns:SetReminderHSSoapIn" />
+      <wsdl:output message="tns:SetReminderHSSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SetReminder">
+      <wsdl:input message="tns:SetReminderSoapIn" />
+      <wsdl:output message="tns:SetReminderSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AddNoImageIndex">
+      <wsdl:input message="tns:AddNoImageIndexSoapIn" />
+      <wsdl:output message="tns:AddNoImageIndexSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="HurtServiceHttpGet">
+    <wsdl:operation name="BookdbGetIndex">
+      <wsdl:input message="tns:BookdbGetIndexHttpGetIn" />
+      <wsdl:output message="tns:BookdbGetIndexHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbUpdateIndex">
+      <wsdl:input message="tns:BookdbUpdateIndexHttpGetIn" />
+      <wsdl:output message="tns:BookdbUpdateIndexHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllCategories">
+      <wsdl:input message="tns:BookdbGetAllCategoriesHttpGetIn" />
+      <wsdl:output message="tns:BookdbGetAllCategoriesHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllThematics">
+      <wsdl:input message="tns:BookdbGetAllThematicsHttpGetIn" />
+      <wsdl:output message="tns:BookdbGetAllThematicsHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbCheckEan">
+      <wsdl:input message="tns:BookdbCheckEanHttpGetIn" />
+      <wsdl:output message="tns:BookdbCheckEanHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndex">
+      <wsdl:input message="tns:AddAzymutIndexHttpGetIn" />
+      <wsdl:output message="tns:AddAzymutIndexHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetIndexFromEan">
+      <wsdl:input message="tns:AzymutGetIndexFromEanHttpGetIn" />
+      <wsdl:output message="tns:AzymutGetIndexFromEanHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetEanFromIndex">
+      <wsdl:input message="tns:AzymutGetEanFromIndexHttpGetIn" />
+      <wsdl:output message="tns:AzymutGetEanFromIndexHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutIndex">
+      <wsdl:input message="tns:GetAzymutIndexHttpGetIn" />
+      <wsdl:output message="tns:GetAzymutIndexHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndex">
+      <wsdl:input message="tns:GetAteneumIndexHttpGetIn" />
+      <wsdl:output message="tns:GetAteneumIndexHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumMapping">
+      <wsdl:input message="tns:GetAteneumMappingHttpGetIn" />
+      <wsdl:output message="tns:GetAteneumMappingHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAteneumHash">
+      <wsdl:input message="tns:UpdateAteneumHashHttpGetIn" />
+      <wsdl:output message="tns:UpdateAteneumHashHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="FulltextSearch">
+      <wsdl:input message="tns:FulltextSearchHttpGetIn" />
+      <wsdl:output message="tns:FulltextSearchHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetIndexesByAuthor">
+      <wsdl:input message="tns:GetIndexesByAuthorHttpGetIn" />
+      <wsdl:output message="tns:GetIndexesByAuthorHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetKPAvailability">
+      <wsdl:input message="tns:GetKPAvailabilityHttpGetIn" />
+      <wsdl:output message="tns:GetKPAvailabilityHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetGamesToplist">
+      <wsdl:input message="tns:GetGamesToplistHttpGetIn" />
+      <wsdl:output message="tns:GetGamesToplistHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetPublisherDiscounts">
+      <wsdl:input message="tns:GetPublisherDiscountsHttpGetIn" />
+      <wsdl:output message="tns:GetPublisherDiscountsHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SetReminderHS">
+      <wsdl:input message="tns:SetReminderHSHttpGetIn" />
+      <wsdl:output message="tns:SetReminderHSHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AddNoImageIndex">
+      <wsdl:input message="tns:AddNoImageIndexHttpGetIn" />
+      <wsdl:output message="tns:AddNoImageIndexHttpGetOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="HurtServiceHttpPost">
+    <wsdl:operation name="BookdbGetIndex">
+      <wsdl:input message="tns:BookdbGetIndexHttpPostIn" />
+      <wsdl:output message="tns:BookdbGetIndexHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbUpdateIndex">
+      <wsdl:input message="tns:BookdbUpdateIndexHttpPostIn" />
+      <wsdl:output message="tns:BookdbUpdateIndexHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllCategories">
+      <wsdl:input message="tns:BookdbGetAllCategoriesHttpPostIn" />
+      <wsdl:output message="tns:BookdbGetAllCategoriesHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllThematics">
+      <wsdl:input message="tns:BookdbGetAllThematicsHttpPostIn" />
+      <wsdl:output message="tns:BookdbGetAllThematicsHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="BookdbCheckEan">
+      <wsdl:input message="tns:BookdbCheckEanHttpPostIn" />
+      <wsdl:output message="tns:BookdbCheckEanHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndex">
+      <wsdl:input message="tns:AddAzymutIndexHttpPostIn" />
+      <wsdl:output message="tns:AddAzymutIndexHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetIndexFromEan">
+      <wsdl:input message="tns:AzymutGetIndexFromEanHttpPostIn" />
+      <wsdl:output message="tns:AzymutGetIndexFromEanHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetEanFromIndex">
+      <wsdl:input message="tns:AzymutGetEanFromIndexHttpPostIn" />
+      <wsdl:output message="tns:AzymutGetEanFromIndexHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutIndex">
+      <wsdl:input message="tns:GetAzymutIndexHttpPostIn" />
+      <wsdl:output message="tns:GetAzymutIndexHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndex">
+      <wsdl:input message="tns:GetAteneumIndexHttpPostIn" />
+      <wsdl:output message="tns:GetAteneumIndexHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumMapping">
+      <wsdl:input message="tns:GetAteneumMappingHttpPostIn" />
+      <wsdl:output message="tns:GetAteneumMappingHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAteneumHash">
+      <wsdl:input message="tns:UpdateAteneumHashHttpPostIn" />
+      <wsdl:output message="tns:UpdateAteneumHashHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="FulltextSearch">
+      <wsdl:input message="tns:FulltextSearchHttpPostIn" />
+      <wsdl:output message="tns:FulltextSearchHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetIndexesByAuthor">
+      <wsdl:input message="tns:GetIndexesByAuthorHttpPostIn" />
+      <wsdl:output message="tns:GetIndexesByAuthorHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetKPAvailability">
+      <wsdl:input message="tns:GetKPAvailabilityHttpPostIn" />
+      <wsdl:output message="tns:GetKPAvailabilityHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetGamesToplist">
+      <wsdl:input message="tns:GetGamesToplistHttpPostIn" />
+      <wsdl:output message="tns:GetGamesToplistHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetPublisherDiscounts">
+      <wsdl:input message="tns:GetPublisherDiscountsHttpPostIn" />
+      <wsdl:output message="tns:GetPublisherDiscountsHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SetReminderHS">
+      <wsdl:input message="tns:SetReminderHSHttpPostIn" />
+      <wsdl:output message="tns:SetReminderHSHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="AddNoImageIndex">
+      <wsdl:input message="tns:AddNoImageIndexHttpPostIn" />
+      <wsdl:output message="tns:AddNoImageIndexHttpPostOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="HurtServiceSoap" type="tns:HurtServiceSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="BookdbCreateIndex">
+      <soap:operation soapAction="http://tempuri.org/BookdbCreateIndex" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetIndex">
+      <soap:operation soapAction="http://tempuri.org/BookdbGetIndex" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbUpdateIndex">
+      <soap:operation soapAction="http://tempuri.org/BookdbUpdateIndex" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllCategories">
+      <soap:operation soapAction="http://tempuri.org/BookdbGetAllCategories" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllThematics">
+      <soap:operation soapAction="http://tempuri.org/BookdbGetAllThematics" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbCheckEan">
+      <soap:operation soapAction="http://tempuri.org/BookdbCheckEan" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutPrices">
+      <soap:operation soapAction="http://tempuri.org/GetAzymutPrices" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAzymutPrices">
+      <soap:operation soapAction="http://tempuri.org/UpdateAzymutPrices" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAzymutAvailability">
+      <soap:operation soapAction="http://tempuri.org/UpdateAzymutAvailability" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndex">
+      <soap:operation soapAction="http://tempuri.org/AddAzymutIndex" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndexes">
+      <soap:operation soapAction="http://tempuri.org/AddAzymutIndexes" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetIndexFromEan">
+      <soap:operation soapAction="http://tempuri.org/AzymutGetIndexFromEan" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetEanFromIndex">
+      <soap:operation soapAction="http://tempuri.org/AzymutGetEanFromIndex" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutIndex">
+      <soap:operation soapAction="http://tempuri.org/GetAzymutIndex" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndexes">
+      <soap:operation soapAction="http://tempuri.org/GetAteneumIndexes" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndex">
+      <soap:operation soapAction="http://tempuri.org/GetAteneumIndex" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumMapping">
+      <soap:operation soapAction="http://tempuri.org/GetAteneumMapping" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAteneumHash">
+      <soap:operation soapAction="http://tempuri.org/UpdateAteneumHash" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="FulltextSearch">
+      <soap:operation soapAction="http://tempuri.org/FulltextSearch" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetIndexesByAuthor">
+      <soap:operation soapAction="http://tempuri.org/GetIndexesByAuthor" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetKPAvailability">
+      <soap:operation soapAction="http://tempuri.org/GetKPAvailability" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetGamesToplist">
+      <soap:operation soapAction="http://tempuri.org/GetGamesToplist" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetWarehousesAvailability">
+      <soap:operation soapAction="http://tempuri.org/GetWarehousesAvailability" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetPublisherDiscounts">
+      <soap:operation soapAction="http://tempuri.org/GetPublisherDiscounts" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetReminderHS">
+      <soap:operation soapAction="http://tempuri.org/SetReminderHS" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetReminder">
+      <soap:operation soapAction="http://tempuri.org/SetReminder" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddNoImageIndex">
+      <soap:operation soapAction="http://tempuri.org/AddNoImageIndex" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="HurtServiceSoap12" type="tns:HurtServiceSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="BookdbCreateIndex">
+      <soap12:operation soapAction="http://tempuri.org/BookdbCreateIndex" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetIndex">
+      <soap12:operation soapAction="http://tempuri.org/BookdbGetIndex" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbUpdateIndex">
+      <soap12:operation soapAction="http://tempuri.org/BookdbUpdateIndex" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllCategories">
+      <soap12:operation soapAction="http://tempuri.org/BookdbGetAllCategories" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllThematics">
+      <soap12:operation soapAction="http://tempuri.org/BookdbGetAllThematics" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbCheckEan">
+      <soap12:operation soapAction="http://tempuri.org/BookdbCheckEan" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutPrices">
+      <soap12:operation soapAction="http://tempuri.org/GetAzymutPrices" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAzymutPrices">
+      <soap12:operation soapAction="http://tempuri.org/UpdateAzymutPrices" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAzymutAvailability">
+      <soap12:operation soapAction="http://tempuri.org/UpdateAzymutAvailability" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndex">
+      <soap12:operation soapAction="http://tempuri.org/AddAzymutIndex" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndexes">
+      <soap12:operation soapAction="http://tempuri.org/AddAzymutIndexes" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetIndexFromEan">
+      <soap12:operation soapAction="http://tempuri.org/AzymutGetIndexFromEan" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetEanFromIndex">
+      <soap12:operation soapAction="http://tempuri.org/AzymutGetEanFromIndex" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutIndex">
+      <soap12:operation soapAction="http://tempuri.org/GetAzymutIndex" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndexes">
+      <soap12:operation soapAction="http://tempuri.org/GetAteneumIndexes" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndex">
+      <soap12:operation soapAction="http://tempuri.org/GetAteneumIndex" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumMapping">
+      <soap12:operation soapAction="http://tempuri.org/GetAteneumMapping" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAteneumHash">
+      <soap12:operation soapAction="http://tempuri.org/UpdateAteneumHash" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="FulltextSearch">
+      <soap12:operation soapAction="http://tempuri.org/FulltextSearch" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetIndexesByAuthor">
+      <soap12:operation soapAction="http://tempuri.org/GetIndexesByAuthor" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetKPAvailability">
+      <soap12:operation soapAction="http://tempuri.org/GetKPAvailability" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetGamesToplist">
+      <soap12:operation soapAction="http://tempuri.org/GetGamesToplist" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetWarehousesAvailability">
+      <soap12:operation soapAction="http://tempuri.org/GetWarehousesAvailability" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetPublisherDiscounts">
+      <soap12:operation soapAction="http://tempuri.org/GetPublisherDiscounts" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetReminderHS">
+      <soap12:operation soapAction="http://tempuri.org/SetReminderHS" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetReminder">
+      <soap12:operation soapAction="http://tempuri.org/SetReminder" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddNoImageIndex">
+      <soap12:operation soapAction="http://tempuri.org/AddNoImageIndex" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="HurtServiceHttpGet" type="tns:HurtServiceHttpGet">
+    <http:binding verb="GET" />
+    <wsdl:operation name="BookdbGetIndex">
+      <http:operation location="/BookdbGetIndex" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbUpdateIndex">
+      <http:operation location="/BookdbUpdateIndex" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllCategories">
+      <http:operation location="/BookdbGetAllCategories" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllThematics">
+      <http:operation location="/BookdbGetAllThematics" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbCheckEan">
+      <http:operation location="/BookdbCheckEan" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndex">
+      <http:operation location="/AddAzymutIndex" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output />
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetIndexFromEan">
+      <http:operation location="/AzymutGetIndexFromEan" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetEanFromIndex">
+      <http:operation location="/AzymutGetEanFromIndex" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutIndex">
+      <http:operation location="/GetAzymutIndex" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndex">
+      <http:operation location="/GetAteneumIndex" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumMapping">
+      <http:operation location="/GetAteneumMapping" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAteneumHash">
+      <http:operation location="/UpdateAteneumHash" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output />
+    </wsdl:operation>
+    <wsdl:operation name="FulltextSearch">
+      <http:operation location="/FulltextSearch" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetIndexesByAuthor">
+      <http:operation location="/GetIndexesByAuthor" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetKPAvailability">
+      <http:operation location="/GetKPAvailability" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetGamesToplist">
+      <http:operation location="/GetGamesToplist" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetPublisherDiscounts">
+      <http:operation location="/GetPublisherDiscounts" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetReminderHS">
+      <http:operation location="/SetReminderHS" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddNoImageIndex">
+      <http:operation location="/AddNoImageIndex" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output />
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="HurtServiceHttpPost" type="tns:HurtServiceHttpPost">
+    <http:binding verb="POST" />
+    <wsdl:operation name="BookdbGetIndex">
+      <http:operation location="/BookdbGetIndex" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbUpdateIndex">
+      <http:operation location="/BookdbUpdateIndex" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllCategories">
+      <http:operation location="/BookdbGetAllCategories" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbGetAllThematics">
+      <http:operation location="/BookdbGetAllThematics" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BookdbCheckEan">
+      <http:operation location="/BookdbCheckEan" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddAzymutIndex">
+      <http:operation location="/AddAzymutIndex" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output />
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetIndexFromEan">
+      <http:operation location="/AzymutGetIndexFromEan" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AzymutGetEanFromIndex">
+      <http:operation location="/AzymutGetEanFromIndex" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAzymutIndex">
+      <http:operation location="/GetAzymutIndex" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumIndex">
+      <http:operation location="/GetAteneumIndex" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAteneumMapping">
+      <http:operation location="/GetAteneumMapping" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateAteneumHash">
+      <http:operation location="/UpdateAteneumHash" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output />
+    </wsdl:operation>
+    <wsdl:operation name="FulltextSearch">
+      <http:operation location="/FulltextSearch" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetIndexesByAuthor">
+      <http:operation location="/GetIndexesByAuthor" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetKPAvailability">
+      <http:operation location="/GetKPAvailability" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetGamesToplist">
+      <http:operation location="/GetGamesToplist" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetPublisherDiscounts">
+      <http:operation location="/GetPublisherDiscounts" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetReminderHS">
+      <http:operation location="/SetReminderHS" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddNoImageIndex">
+      <http:operation location="/AddNoImageIndex" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output />
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="HurtService">
+    <wsdl:port name="HurtServiceSoap" binding="tns:HurtServiceSoap">
+      <soap:address location="http://localhost:59172/HurtService.asmx" />
+    </wsdl:port>
+    <wsdl:port name="HurtServiceSoap12" binding="tns:HurtServiceSoap12">
+      <soap12:address location="http://localhost:59172/HurtService.asmx" />
+    </wsdl:port>
+    <wsdl:port name="HurtServiceHttpGet" binding="tns:HurtServiceHttpGet">
+      <http:address location="http://localhost:59172/HurtService.asmx" />
+    </wsdl:port>
+    <wsdl:port name="HurtServiceHttpPost" binding="tns:HurtServiceHttpPost">
+      <http:address location="http://localhost:59172/HurtService.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
