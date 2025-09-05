@@ -151,6 +151,7 @@
     <Compile Include="Domain\DtoMapper.cs" />
     <Compile Include="Domain\Dtos.cs" />
     <Compile Include="Domain\ISupplierDirectory.cs" />
+    <Compile Include="Domain\Services\ApiSupplierDirectory.cs" />
     <Compile Include="Domain\Services\IStoreStockProvider.cs" />
     <Compile Include="Domain\Services\SupplierSyncService.cs" />
     <Compile Include="Engine\AutoOrderEngine.cs" />
@@ -162,7 +163,11 @@
     <Compile Include="Infrastructure\Import\ExcelDtoImporterNpoi.cs" />
     <Compile Include="Infrastructure\Import\ExcelInputListImporterNpoi.cs" />
     <Compile Include="Infrastructure\Import\OrdersApiStableImporter.cs" />
+    <Compile Include="Infrastructure\Import\StoresApiImporter.cs" />
     <Compile Include="Infrastructure\Import\SuppliersApiImporter.cs" />
+    <Compile Include="Infrastructure\Posting\ApiOrderPoster.cs" />
+    <Compile Include="Infrastructure\Posting\Dto.cs" />
+    <Compile Include="Infrastructure\Posting\PostOrderBuilder.cs" />
     <Compile Include="Infrastructure\Providers\EfPriceAvailabilityProvider.cs" />
     <Compile Include="Infrastructure\Providers\EfSupplierDirectory.cs" />
     <Compile Include="Infrastructure\Providers\EfTitleProvider.cs" />

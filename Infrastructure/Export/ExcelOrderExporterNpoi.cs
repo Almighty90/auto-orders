@@ -25,7 +25,7 @@ namespace AutoOrders.Infrastructure.Export
             var ordersList = (orders ?? Enumerable.Empty<SupplierOrder>())
                              .Where(o => o?.Lines != null && o.Lines.Count > 0)
                              .ToList();
-            if (ordersList.Count == 0) throw new InvalidOperationException("Brak danych do eksportu.");
+            if (ordersList.Count == 0) { return; } //do nothing
 
             Directory.CreateDirectory(Path.GetDirectoryName(targetPath) ?? ".");
 

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
+using AutoOrders.Infrastructure.Services;
 using Newtonsoft.Json;
 
 namespace AutoOrders.Infrastructure.Import
@@ -21,11 +22,11 @@ namespace AutoOrders.Infrastructure.Import
             else { _http = http; _dispose = false; }
         }
 
-        public List<ApiSupplier> Fetch(string url)
+        public List<ApiSupplierDto> Fetch(string url)
         {
             if (string.IsNullOrWhiteSpace(url)) throw new ArgumentNullException(nameof(url));
             var json = GetStringWithRetry(url, 3, 250);
-            var list = JsonConvert.DeserializeObject<List<ApiSupplier>>(json) ?? new List<ApiSupplier>();
+            var list = JsonConvert.DeserializeObject<List<ApiSupplierDto>>(json) ?? new List<ApiSupplierDto>();
             return list;
         }
 

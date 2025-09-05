@@ -19,7 +19,7 @@ namespace AutoOrders.Infrastructure.Providers
         private readonly Dictionary<string, decimal> _discountCache =
             new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
 
-        private readonly decimal _fallbackDiscountPct = 10m;
+        private readonly decimal _fallbackDiscountPct = 30m;
 
         /// <summary>
         /// Domyślny konstruktor – wymaga podania resolvera nazw hurtowni (np. id => db.Suppliers.Find(id).Name).

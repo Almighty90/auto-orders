@@ -41,7 +41,7 @@ namespace AutoOrders.Engine
                                ITitleProvider titles,
                                ITracer log,
                                IStoreStockProvider stock,
-                               ISupplierDirectory supDir)
+                               ISupplierDirectory supDir) // ⬅ NOWY)o
         {
             _pa = pa; _wh = wh; _titles = titles; _log = log; _stock = stock; _supDir = supDir;
         }
@@ -51,8 +51,10 @@ namespace AutoOrders.Engine
         public List<SupplierOrder> Generate(
             IEnumerable<PromotionDemand> promos,
             IEnumerable<StableDemand> stable,
-            IEnumerable<BacklistDemand> backlist)
+            IEnumerable<BacklistDemand> backlist )
         {
+
+
             var orders = new List<SupplierOrder>();
 
             if (promos == null) promos = Enumerable.Empty<PromotionDemand>();
@@ -68,10 +70,10 @@ namespace AutoOrders.Engine
             // A) PROMOCJE
             ApplyPromotions(orders, promos);
 
-            // B1) STAŁE → A/B
+            // B1) stałe → A/B (dostępność/marża/cena)
             RouteStableToWholesalersSimple(orders, stable);
 
-            // B2) SHIFT OVERLAPS → WYDAWCY (z minimum, stanami; dla pub==A/B przerzut LOGICZNY)
+            // B3) SHIFT OVERLAPS → WYDAWCY (z minimum, stanami; dla pub==A/B przerzut LOGICZNY)
             ShiftOverlapsToPublishers(orders, backlist, stable);
 
             // C) BACKLIST → WYDAWCY (pozostałe ilości po shifcie i po stanie; bramka minimum; dla A/B do tego samego koszyka)
@@ -148,6 +150,60 @@ namespace AutoOrders.Engine
             }
         }
 
+        private void RouteAnnouncementsToWholesalers(List<SupplierOrder> orders,
+                                             IEnumerable<BacklistDemand> announcements)
+        {
+            if (announcements == null) return;
+            var list = announcements.ToList();
+            if (list.Count == 0) return;
+
+            int A = _wh.GetWholesalerAId();
+            int B = _wh.GetWholesalerBId();
+
+            // Prefetch cen (nie dostępności) – i tak nie będziemy patrzeć na IsAvailable
+            var eans = list.Select(x => x.Ean).Distinct().ToList();
+            var paA = _pa.GetMany(A, eans) ?? new Dictionary<string, PriceAvailability>(StringComparer.Ordinal);
+            var paB = _pa.GetMany(B, eans) ?? new Dictionary<string, PriceAvailability>(StringComparer.Ordinal);
+
+            // Grupujemy per (store, ean) – sumujemy ilości, potem dzielimy na A/B
+            foreach (var g in list.GroupBy(x => Tuple.Create(x.StoreId, x.Ean), TupleComparer<int, string>.Default))
+            {
+                int storeId = g.Key.Item1;
+                string ean = g.Key.Item2;
+                int total = g.Sum(x => x.Qty);
+                if (total <= 0) continue;
+
+                // prosty split: połowa do A, reszta do B
+                int qtyA = total / 2 + (total % 2); // zaokr. w górę do A
+                int qtyB = total - qtyA;
+
+                // ceny (jeśli mamy)
+                decimal priceA = 0m, priceB = 0m;
+                PriceAvailability pa;
+                if (paA.TryGetValue(ean, out pa) && pa != null && pa.Price > 0m) priceA = pa.Price;
+                if (paB.TryGetValue(ean, out pa) && pa != null && pa.Price > 0m) priceB = pa.Price;
+
+                if (qtyA > 0)
+                {
+                    var orderA = GetOrder(orders, A);
+                    var lineA = GetLine(orderA, ean, () => priceA);
+                    if (lineA.UnitPrice <= 0m && priceA > 0m) lineA.UnitPrice = priceA;
+                    AddQty(lineA.QtyPerStore, storeId, qtyA);
+                    _log.Info("Zapowiedzi: " + ean + " store " + storeId + " → A qty=" + qtyA);
+                }
+
+                if (qtyB > 0)
+                {
+                    var orderB = GetOrder(orders, B);
+                    var lineB = GetLine(orderB, ean, () => priceB);
+                    if (lineB.UnitPrice <= 0m && priceB > 0m) lineB.UnitPrice = priceB;
+                    AddQty(lineB.QtyPerStore, storeId, qtyB);
+                    _log.Info("Zapowiedzi: " + ean + " store " + storeId + " → B qty=" + qtyB);
+                }
+            }
+        }
+
+
         // ======= PROMOCJE =======
 
         private void ApplyPromotions(List<SupplierOrder> orders, IEnumerable<PromotionDemand> promos)
@@ -195,6 +251,17 @@ namespace AutoOrders.Engine
 
                 var paA = FromBatch(batchA, sd.Ean);
                 var paB = FromBatch(batchB, sd.Ean);
+
+
+                /*w przypadku nowości / zapowiedzi - jeśli są niedostępne w żadnej hurtowni, oznaczamy je jako dostępne w obu*/ 
+                if (sd.Source == StableSource.Nowosci)
+                {                    
+                    if (!paA.IsAvailable && !paB.IsAvailable)
+                    {
+                        paA.IsAvailable = true;
+                        paB.IsAvailable = true;
+                    }
+                }
 
                 int? chosen = ChooseSupplier(preferred, A, paA, B, paB);
                 if (!chosen.HasValue)
@@ -802,7 +869,6 @@ namespace AutoOrders.Engine
         }
 
         // ======= MINIMA A/B + KONSOLIDACJA =======
-
         private void BalanceWholesalersMinima(List<SupplierOrder> orders)
         {
             int A = _wh.GetWholesalerAId();
@@ -817,129 +883,34 @@ namespace AutoOrders.Engine
             Func<SupplierOrder, decimal> basketValue = o =>
                 o == null ? 0m : o.Lines.Sum(l => l.UnitPrice * l.QtyPerStore.Values.Sum());
 
+            // policz wartości
             decimal valA = basketValue(orderA);
             decimal valB = basketValue(orderB);
-            if (valA >= minA && valB >= minB) return;
 
-            var allEans = (orderA != null ? orderA.Lines : new List<SupplierOrderLine>())
-                          .Concat(orderB != null ? orderB.Lines : new List<SupplierOrderLine>())
-                          .Select(l => l.Ean).Distinct().ToList();
-
-            var paA = _pa.GetMany(A, allEans);
-            var paB = _pa.GetMany(B, allEans);
-
-            var movesAtoB = BuildMoves(orderA, orderB, paA, paB)
-                .OrderBy(t => t.Item5)  // loss
-                .ThenBy(t => t.Item4)   // toPrice
-                .ToList();
-
-            var movesBtoA = BuildMoves(orderB, orderA, paB, paA)
-                .OrderBy(t => t.Item5)  // loss
-                .ThenBy(t => t.Item4)   // toPrice
-                .ToList();
-
-            if (orderA != null && valA < minA && orderB != null && valB > minB)
+            // TWARDZIEJ: kasuj od razu każdy koszyk poniżej minimum
+            if (orderA != null && valA < minA)
             {
-                foreach (var mv in movesBtoA)
-                {
-                    MoveLine(mv);
-                    valA = basketValue(orderA); valB = basketValue(orderB);
-                    if (valA >= minA || valB <= minB) break;
-                }
-            }
-            if (orderB != null && valB < minB && orderA != null && valA > minA)
-            {
-                foreach (var mv in movesAtoB)
-                {
-                    MoveLine(mv);
-                    valA = basketValue(orderA); valB = basketValue(orderB);
-                    if (valB >= minB || valA <= minA) break;
-                }
+                _log.Warn("Minima (Hurtownia A): koszyk " + valA.ToString("0.00") +
+                          " < min " + minA.ToString("0.00") + " — kasuję cały koszyk A.");
+                orders.Remove(orderA);
+                orderA = null;
             }
 
-            // konsolidacja jeśli nadal poniżej
-            valA = basketValue(orderA); valB = basketValue(orderB);
-            if (orderA != null && orderB != null)
+            if (orderB != null && valB < minB)
             {
-                if (valA < minA && valB >= minB)
-                {
-                    MoveAllPossibleLines(orderA, orderB, paB);
-                    _log.Warn("Minima: konsolidacja do B (A nie domyka " + minA.ToString("C") + ").");
-                }
-                else if (valB < minB && valA >= minA)
-                {
-                    MoveAllPossibleLines(orderB, orderA, paA);
-                    _log.Warn("Minima: konsolidacja do A (B nie domyka " + minB.ToString("C") + ").");
-                }
-                else if (valA < minA && valB < minB)
-                {
-                    bool toA = valA >= valB || AvgMargin(orderA, paA) >= AvgMargin(orderB, paB);
-                    if (toA) { MoveAllPossibleLines(orderB, orderA, paA); _log.Warn("Minima: oba poniżej – konsolidacja do A."); }
-                    else { MoveAllPossibleLines(orderA, orderB, paB); _log.Warn("Minima: oba poniżej – konsolidacja do B."); }
-                }
+                _log.Warn("Minima (Hurtownia B): koszyk " + valB.ToString("0.00") +
+                          " < min " + minB.ToString("0.00") + " — kasuję cały koszyk B.");
+                orders.Remove(orderB);
+                orderB = null;
             }
 
-            orders.RemoveAll(o => o.Lines.Sum(l => l.QtyPerStore.Values.Sum()) <= 0);
+            // sprzątanie: usuń puste linie i ewentualnie puste koszyki innych dostawców
+            foreach (var o in orders)
+                o.Lines.RemoveAll(l => l.QtyPerStore.Values.Sum() <= 0);
 
-            IEnumerable<Tuple<SupplierOrder, SupplierOrder, SupplierOrderLine, decimal, decimal>> BuildMoves(
-                SupplierOrder from, SupplierOrder to,
-                Dictionary<string, PriceAvailability> paFromDict,
-                Dictionary<string, PriceAvailability> paToDict)
-            {
-                if (from == null || to == null) yield break;
-
-                foreach (var l in from.Lines)
-                {
-                    PriceAvailability pt = null, pf = null;
-                    if (paToDict != null) paToDict.TryGetValue(l.Ean, out pt);
-                    if (paFromDict != null) paFromDict.TryGetValue(l.Ean, out pf);
-                    if (pt == null || !pt.IsAvailable) continue;
-
-                    var loss = ((pf != null ? pf.MarginPct : 0m) - (pt != null ? pt.MarginPct : 0m)); // ujemny = zysk
-                    yield return Tuple.Create(from, to, l, (pt != null ? pt.Price : l.UnitPrice), loss);
-                }
-            }
-
-            void MoveLine(Tuple<SupplierOrder, SupplierOrder, SupplierOrderLine, decimal, decimal> mv)
-            {
-                mv.Item1.Lines.Remove(mv.Item3);
-                var target = mv.Item2.Lines.FirstOrDefault(x => x.Ean == mv.Item3.Ean)
-                             ?? new SupplierOrderLine { Ean = mv.Item3.Ean, Title = mv.Item3.Title, UnitPrice = mv.Item4 };
-                if (!mv.Item2.Lines.Contains(target)) mv.Item2.Lines.Add(target);
-                target.UnitPrice = mv.Item4;
-
-                foreach (var kv in mv.Item3.QtyPerStore)
-                {
-                    int v;
-                    if (!target.QtyPerStore.TryGetValue(kv.Key, out v)) v = 0;
-                    target.QtyPerStore[kv.Key] = v + kv.Value;
-                }
-            }
-
-            void MoveAllPossibleLines(SupplierOrder from, SupplierOrder to, Dictionary<string, PriceAvailability> paToDict)
-            {
-                if (from == null || to == null) return;
-                foreach (var l in from.Lines.ToList())
-                {
-                    PriceAvailability paTo;
-                    if (paToDict != null && paToDict.TryGetValue(l.Ean, out paTo) && paTo.IsAvailable)
-                    {
-                        MoveLine(Tuple.Create(from, to, l, paTo.Price, 0m));
-                    }
-                }
-            }
-
-            decimal AvgMargin(SupplierOrder o, Dictionary<string, PriceAvailability> paDict)
-            {
-                if (o == null || o.Lines.Count == 0) return 0m;
-                var margins = o.Lines.Select(l =>
-                {
-                    PriceAvailability pa;
-                    return (paDict != null && paDict.TryGetValue(l.Ean, out pa)) ? pa.MarginPct : 0m;
-                });
-                return margins.DefaultIfEmpty(0m).Average();
-            }
+            orders.RemoveAll(o => o.Lines.Count == 0);
         }
+
 
         // ======= HELPERS =======
 
