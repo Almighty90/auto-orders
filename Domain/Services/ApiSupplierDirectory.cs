@@ -16,6 +16,8 @@ namespace AutoOrders.Infrastructure.Services
         public string extra3 { get; set; }
     }
 
+
+
     /// <summary>
     /// Katalog dostawców oparty na danych z API.
     /// Nadaje stabilne, lokalne ID (inkrementowane) dla każdego dostawcy z API,
@@ -31,6 +33,61 @@ namespace AutoOrders.Infrastructure.Services
 
         private readonly int _whAId;
         private readonly int _whBId;
+
+
+        // helper w ApiSupplierDirectory lub osobno
+        public static IDictionary<string, string> ParseAliases(string csv)
+        {
+            // format: "Dressler=Dressler Dublin|DDP=DDP SA"
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(csv)) return map;
+            var pairs = csv.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var p in pairs)
+            {
+                var eq = p.IndexOf('=');
+                if (eq > 0 && eq < p.Length - 1)
+                {
+                    var k = p.Substring(0, eq).Trim();
+                    var v = p.Substring(eq + 1).Trim();
+                    if (!string.IsNullOrWhiteSpace(k) && !string.IsNullOrWhiteSpace(v))
+                        map[k] = v;
+                }
+            }
+            return map;
+        }
+
+
+        // ApiSupplierDirectory.cs
+        public int? TryResolveIdByLabel(string label, IDictionary<string, string> aliases = null)
+        {
+            if (string.IsNullOrWhiteSpace(label)) return null;
+            var lab = label.Trim();
+
+            // 0) aliasy z configu (np. "Dressler" => "Dressler Dublin")
+            if (aliases != null && aliases.Count > 0 && aliases.TryGetValue(lab, out var canonical) && !string.IsNullOrWhiteSpace(canonical))
+                return TryGetIdByName(canonical);
+
+            // 1) dokładnie (case-insensitive)
+            if (_nameToId.TryGetValue(lab, out var exactId))
+                return exactId;
+
+            // 2) contains (np. "Dressler" znajdzie "Dressler Dublin")
+            foreach (var kv in _nameToId)
+                if (kv.Key.IndexOf(lab, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return kv.Value;
+
+            // 3) startswith
+            foreach (var kv in _nameToId)
+                if (kv.Key.StartsWith(lab, StringComparison.OrdinalIgnoreCase))
+                    return kv.Value;
+
+            // 4) endswith
+            foreach (var kv in _nameToId)
+                if (kv.Key.EndsWith(lab, StringComparison.OrdinalIgnoreCase))
+                    return kv.Value;
+
+            return null;
+        }
 
         public ApiSupplierDirectory(IEnumerable<ApiSupplierDto> apiSuppliers, string wholesalerAName, string wholesalerBName)
         {

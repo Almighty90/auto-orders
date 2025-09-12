@@ -36,7 +36,7 @@ namespace AutoOrders.Infrastructure.Import
             var url = urlTemplate.Replace("{store}", Uri.EscapeDataString(storeName));
             var json = GetStringWithRetry(url, attempts: 3, initialDelayMs: 300);
 
-            var items = JsonConvert.DeserializeObject<List<ApiItem>>(json) ?? new List<ApiItem>();
+            var items = JsonConvert.DeserializeObject<ApiItemResponse>(json).items ?? new List<ApiItem>();
 
             var stable = new List<StableDemand>(capacity: items.Count);
             var backlist = new List<BacklistDemand>();
@@ -136,6 +136,12 @@ namespace AutoOrders.Infrastructure.Import
                 }
             }
             throw new InvalidOperationException($"Nie udało się pobrać danych z API: {url}", last);
+        }
+
+        private sealed class ApiItemResponse
+        {
+            public bool ok { get; set; }
+            public List<ApiItem> items { get; set; }
         }
 
         private sealed class ApiItem

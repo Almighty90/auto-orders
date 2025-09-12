@@ -29,8 +29,6 @@ namespace AutoOrders.ConsoleApp
                 var wholesalerAName = ConfigurationManager.AppSettings["WholesalerA.Name"] ?? "Hurtownia A";
                 var wholesalerBName = ConfigurationManager.AppSettings["WholesalerB.Name"] ?? "Hurtownia B";
 
-
-
                 // ===== 2) DOSTAWCY Z API → ApiSupplierDirectory =====
                 List<ApiSupplierDto> apiSuppliers = new List<ApiSupplierDto>();
                 try
@@ -44,10 +42,61 @@ namespace AutoOrders.ConsoleApp
                 catch (Exception ex)
                 {
                     Console.WriteLine("Suppliers API error: " + ex.Message);
-                    // Możesz zdecydować: return; lub pracować na pustym katalogu
+                    // ewentualnie: return;
                 }
 
                 var apiDir = new ApiSupplierDirectory(apiSuppliers, wholesalerAName, wholesalerBName);
+
+                // ID specjalnego dostawcy "Zapowiedzi" (jeśli istnieje w API)
+                var announcementsSupplierId = apiDir.TryGetIdByName("Zapowiedzi");
+
+                // ===== ALIASY DOSTAWCÓW (raz) =====
+                var aliasesCsv = ConfigurationManager.AppSettings["Orders.SupplierAliases"]; // np. "Dressler=Dressler Dublin|Znak=Wydawnictwo Znak"
+                var aliases = ApiSupplierDirectory.ParseAliases(aliasesCsv);
+
+                // ===== FILTRY URUCHOMIENIA =====
+                var runOnlySuppliersCsv = ConfigurationManager.AppSettings["Orders.RunOnlySuppliers"];
+                var runOnlyTypeStr = ConfigurationManager.AppSettings["Orders.RunOnlySupplierType"];
+                var includeStableStr = ConfigurationManager.AppSettings["Orders.IncludeStable"];
+
+                bool includeStable = !string.Equals(includeStableStr, "false", StringComparison.OrdinalIgnoreCase);
+
+                // (opcjonalnie) nadpisanie filtrów z CLI:
+                foreach (var a in args ?? new string[0])
+                {
+                    if (a.StartsWith("--suppliers=", StringComparison.OrdinalIgnoreCase))
+                        runOnlySuppliersCsv = a.Substring("--suppliers=".Length);
+                    else if (a.StartsWith("--type=", StringComparison.OrdinalIgnoreCase))
+                        runOnlyTypeStr = a.Substring("--type=".Length);
+                    else if (string.Equals(a, "--no-stable", StringComparison.OrdinalIgnoreCase))
+                        includeStable = false;
+                }
+
+                // Zbuduj zestaw SupplierId z nazw CSV (z aliasami i miękkim dopasowaniem)
+                var runOnlySupplierIds = new HashSet<int>();
+                if (!string.IsNullOrWhiteSpace(runOnlySuppliersCsv))
+                {
+                    var names = runOnlySuppliersCsv.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                    foreach (var nm in names)
+                    {
+                        var id = apiDir.TryResolveIdByLabel(nm.Trim(), aliases);
+                        if (id.HasValue) runOnlySupplierIds.Add(id.Value);
+                    }
+                }
+
+                // Parsuj typ dostawcy
+                SupplierType? runOnlyType = null;
+                if (!string.IsNullOrWhiteSpace(runOnlyTypeStr))
+                {
+                    SupplierType parsed;
+                    if (Enum.TryParse(runOnlyTypeStr.Trim(), true, out parsed))
+                        runOnlyType = parsed;
+                }
+
+                // echo filtrów
+                Console.WriteLine("Filters: includeStable=" + includeStable
+                    + ", runOnlySuppliers=" + (string.IsNullOrWhiteSpace(runOnlySuppliersCsv) ? "(all)" : runOnlySuppliersCsv)
+                    + ", runOnlyType=" + (runOnlyType.HasValue ? runOnlyType.Value.ToString() : "(all)"));
 
                 // resolver nazwy "magazynu"/hurtowni dla providera dostępności
                 Func<int, string> resolveWarehouseName = id => apiDir.GetName(id);
@@ -65,8 +114,6 @@ namespace AutoOrders.ConsoleApp
                 catch (Exception ex)
                 {
                     Console.WriteLine("Stores API error: " + ex.Message);
-                    // Możesz awaryjnie dodać jeden sklep:
-                    // stores.Add(new StoreDto { name = "KASZUBSKA" });
                 }
 
                 if (stores.Count == 0)
@@ -96,7 +143,7 @@ namespace AutoOrders.ConsoleApp
                     int storeId = storeCounter;
 
                     // resolver StoreId -> StoreName (dla stock providera, buildera POST i Excela)
-                    Func<int, string> resolveStoreName = id => storeId == id ? storeName : storeName;
+                    Func<int, string> resolveStoreName = id => storeName;
 
                     Console.WriteLine();
                     Console.WriteLine("=== SKLEP: " + storeName + " ===");
@@ -111,11 +158,13 @@ namespace AutoOrders.ConsoleApp
                             ordersUrlTpl,
                             storeName,
                             storeId,
-                            // label -> SupplierId (po nazwie z API)
-                            delegate (string label)
+                            // label -> SupplierId (miękkie dopasowanie + aliasy)
+                            label =>
                             {
                                 if (string.IsNullOrWhiteSpace(label)) return null;
-                                var id = apiDir.TryGetIdByName(label.Trim());
+                                var id = apiDir.TryResolveIdByLabel(label.Trim(), aliases);
+                                if (!id.HasValue)
+                                    Console.WriteLine("[WARN] Nie zmapowano dostawcy dla etykiety: '" + label + "'");
                                 return id;
                             });
 
@@ -123,9 +172,23 @@ namespace AutoOrders.ConsoleApp
                         backlist = (res.backlist ?? new List<BacklistDemand>());
                     }
 
+                    // ====== APLIKUJ FILTRY ======
+
+                    // wyłączenie stałych (Nowości/Topka)
+                    if (!includeStable)
+                        stable = new List<StableDemand>();
+
+                    // filtr tylko wskazani dostawcy (po ID)
+                    if (runOnlySupplierIds.Count > 0)
+                        backlist = backlist.FindAll(b => runOnlySupplierIds.Contains(b.SupplierId));
+
+                    // filtr po typie dostawcy (np. tylko PublisherBacklist)
+                    if (runOnlyType.HasValue)
+                        backlist = backlist.FindAll(b => apiDir.GetType(b.SupplierId) == runOnlyType.Value);
+
                     Console.WriteLine("Orders API: Stable=" + stable.Count + ", Backlist=" + backlist.Count);
 
-                    // 4.2) silnik (per sklep, żeby stock provider miał właściwy resolver)
+                    // 4.2) silnik (per sklep)
                     var tracer = new ListTracer();
                     var engine = new AutoOrderEngine(
                         pa: new HurtServiceAvailabilityProvider(resolveWarehouseName),
@@ -178,7 +241,7 @@ namespace AutoOrders.ConsoleApp
 
                     Console.WriteLine("Raport Excel zapisany: " + outPath);
 
-                    // 4.5) Log (opcjonalnie)
+                    // 4.5) Log (opcjonalnie – na końcu sklepu)
                     foreach (var line in tracer.Entries) Console.WriteLine(line);
                 }
 
