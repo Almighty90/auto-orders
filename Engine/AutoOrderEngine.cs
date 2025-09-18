@@ -1,7 +1,8 @@
-﻿using System;
+﻿using AutoOrders.Domain;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using AutoOrders.Domain;
+using System.Security.Policy;
 
 namespace AutoOrders.Engine
 {
@@ -24,6 +25,10 @@ namespace AutoOrders.Engine
         private readonly IStoreStockProvider _stock;       // stany księgarni (store->ean->qty)
         private readonly ISupplierDirectory _supDir;       // minima logistyczne dostawców
 
+        // Możesz wpisać EAN, który chcesz śledzić. Puste/null = śledź wszystkie.
+        private readonly string _traceOnlyEan = null;
+
+
         // ile sztuk STAŁYCH pozostało do zamówienia po odjęciu stanów sklepowych
         private readonly Dictionary<Tuple<int, string>, int> _leftoverStable =
             new Dictionary<Tuple<int, string>, int>(TupleComparer<int, string>.Default);
@@ -44,6 +49,8 @@ namespace AutoOrders.Engine
                                ISupplierDirectory supDir) // ⬅ NOWY)o
         {
             _pa = pa; _wh = wh; _titles = titles; _log = log; _stock = stock; _supDir = supDir;
+
+            _traceOnlyEan = "9788368479911";
         }
 
         // ======= PUNKT WEJŚCIA =======
@@ -83,6 +90,14 @@ namespace AutoOrders.Engine
             BalanceWholesalersMinima(orders);
 
             Cleanup(orders);
+
+            foreach (var kv in _eanTrace)
+            {
+                _log.Info("Ślad EAN " + kv.Key + ":");
+                foreach (var entry in kv.Value)
+                    _log.Info("   " + entry);
+            }
+
             return orders;
         }
 
@@ -150,59 +165,6 @@ namespace AutoOrders.Engine
             }
         }
 
-        private void RouteAnnouncementsToWholesalers(List<SupplierOrder> orders,
-                                             IEnumerable<BacklistDemand> announcements)
-        {
-            if (announcements == null) return;
-            var list = announcements.ToList();
-            if (list.Count == 0) return;
-
-            int A = _wh.GetWholesalerAId();
-            int B = _wh.GetWholesalerBId();
-
-            // Prefetch cen (nie dostępności) – i tak nie będziemy patrzeć na IsAvailable
-            var eans = list.Select(x => x.Ean).Distinct().ToList();
-            var paA = _pa.GetMany(A, eans) ?? new Dictionary<string, PriceAvailability>(StringComparer.Ordinal);
-            var paB = _pa.GetMany(B, eans) ?? new Dictionary<string, PriceAvailability>(StringComparer.Ordinal);
-
-            // Grupujemy per (store, ean) – sumujemy ilości, potem dzielimy na A/B
-            foreach (var g in list.GroupBy(x => Tuple.Create(x.StoreId, x.Ean), TupleComparer<int, string>.Default))
-            {
-                int storeId = g.Key.Item1;
-                string ean = g.Key.Item2;
-                int total = g.Sum(x => x.Qty);
-                if (total <= 0) continue;
-
-                // prosty split: połowa do A, reszta do B
-                int qtyA = total / 2 + (total % 2); // zaokr. w górę do A
-                int qtyB = total - qtyA;
-
-                // ceny (jeśli mamy)
-                decimal priceA = 0m, priceB = 0m;
-                PriceAvailability pa;
-                if (paA.TryGetValue(ean, out pa) && pa != null && pa.Price > 0m) priceA = pa.Price;
-                if (paB.TryGetValue(ean, out pa) && pa != null && pa.Price > 0m) priceB = pa.Price;
-
-                if (qtyA > 0)
-                {
-                    var orderA = GetOrder(orders, A);
-                    var lineA = GetLine(orderA, ean, () => priceA);
-                    if (lineA.UnitPrice <= 0m && priceA > 0m) lineA.UnitPrice = priceA;
-                    AddQty(lineA.QtyPerStore, storeId, qtyA);
-                    _log.Info("Zapowiedzi: " + ean + " store " + storeId + " → A qty=" + qtyA);
-                }
-
-                if (qtyB > 0)
-                {
-                    var orderB = GetOrder(orders, B);
-                    var lineB = GetLine(orderB, ean, () => priceB);
-                    if (lineB.UnitPrice <= 0m && priceB > 0m) lineB.UnitPrice = priceB;
-                    AddQty(lineB.QtyPerStore, storeId, qtyB);
-                    _log.Info("Zapowiedzi: " + ean + " store " + storeId + " → B qty=" + qtyB);
-                }
-            }
-        }
-
 
         // ======= PROMOCJE =======
 
@@ -218,12 +180,11 @@ namespace AutoOrders.Engine
                     var line = GetLine(order, byEan.Key, () => price);
                     foreach (var p in byEan) AddQty(line.QtyPerStore, p.StoreId, p.Qty);
                 }
-                _log.Info("Promocje: supplier " + g.Key + ", lines=" + order.Lines.Count);
+                _log.Info("Promocje: supplier " +  g.Key + ", lines=" + order.Lines.Count);
             }
         }
 
         // ======= STAŁE -> A/B (marża/cena/preferencja) =======
-
         private void RouteStableToWholesalersSimple(List<SupplierOrder> orders, IEnumerable<StableDemand> stable)
         {
             int A = _wh.GetWholesalerAId();
@@ -246,34 +207,69 @@ namespace AutoOrders.Engine
                 int remaining = _leftoverStable.TryGetValue(key, out r) ? r : sd.Qty;
                 if (remaining <= 0) continue;
 
+                // 🔹 NOWA LOGIKA: stable overlap od razu do wydawcy
+                if (sd.IsOverlapWithBacklist && sd.BacklistSupplierId.HasValue)
+                {
+                    var publisherId = sd.BacklistSupplierId.Value;
+                    var paPublisher = _pa.Get(publisherId, sd.Ean);
+                    var unitPrice = paPublisher != null ? paPublisher.Price : 0m;
+
+                    var order = GetOrder(orders, publisherId);
+                    var line = GetLine(order, sd.Ean, () => unitPrice);
+                    AddQty(line.QtyPerStore, sd.StoreId, remaining);
+
+                    // zapisujemy jako "logical shift", żeby rollback mógł to cofnąć do A/B
+                    var movedKey = Tuple.Create(sd.StoreId, sd.Ean, publisherId);
+                    int movedSoFar;
+                    if (!_shiftedToPublisher.TryGetValue(movedKey, out movedSoFar)) movedSoFar = 0;
+                    _shiftedToPublisher[movedKey] = movedSoFar + remaining;
+
+                    _leftoverStable[key] = 0;
+
+                    _log.Info($"Stable overlap: store={sd.StoreId}, ean={sd.Ean}, " +
+                              $"qty={remaining} skierowane bezpośrednio do publisher= {_supDir.GetName(publisherId)} (logical shift).");
+
+                    TraceEan(sd.Ean,
+                        $"Stable overlap {remaining} szt. store={sd.StoreId} -> publisher {_supDir.GetName(publisherId)} (logical shift).");
+
+                    continue;
+                }
+
+                // 🔹 STARA LOGIKA: stable → A/B
                 int preferred = sd.Source == StableSource.Nowosci ? A : B;
                 int fallback = sd.Source == StableSource.Nowosci ? B : A;
 
                 var paA = FromBatch(batchA, sd.Ean);
                 var paB = FromBatch(batchB, sd.Ean);
 
-
-                /*w przypadku nowości / zapowiedzi - jeśli są niedostępne w żadnej hurtowni, oznaczamy je jako dostępne w obu*/ 
+                // jeśli nowość niedostępna nigdzie → traktujemy jak dostępna w obu
                 if (sd.Source == StableSource.Nowosci)
-                {                    
-                    if (!paA.IsAvailable && !paB.IsAvailable)
+                {
+                    if ((paA == null || !paA.IsAvailable) && (paB == null || !paB.IsAvailable))
                     {
-                        paA.IsAvailable = true;
-                        paB.IsAvailable = true;
+                        if (paA != null) paA.IsAvailable = true;
+                        if (paB != null) paB.IsAvailable = true;
                     }
                 }
 
                 int? chosen = ChooseSupplier(preferred, A, paA, B, paB);
                 if (!chosen.HasValue)
                 {
-                    _log.Warn("Stała " + sd.Source + ": " + sd.Ean + " store " + sd.StoreId + " – brak dostępności A/B.");
+                    _log.Warn("Stała " + sd.Source + ": " + sd.Ean +
+                              " store " + sd.StoreId + " – brak dostępności A/B.");
                     continue;
                 }
 
                 var pa = chosen.Value == A ? paA : paB;
-                var order = GetOrder(orders, chosen.Value);
-                var line = GetLine(order, sd.Ean, () => (pa != null ? pa.Price : 0m));
-                AddQty(line.QtyPerStore, sd.StoreId, remaining);
+                var orderAB = GetOrder(orders, chosen.Value);
+                var lineAB = GetLine(orderAB, sd.Ean, () => (pa != null ? pa.Price : 0m));
+                AddQty(lineAB.QtyPerStore, sd.StoreId, remaining);
+
+
+                string targetName = chosen.Value == A ? _supDir.GetName(A) : _supDir.GetName(B);
+
+                TraceEan(sd.Ean,
+                    $"Stable {remaining} szt. store={sd.StoreId} -> {targetName}");
             }
         }
 
@@ -503,7 +499,7 @@ namespace AutoOrders.Engine
                 if (minVal <= 0m || possible >= minVal)
                     allowShiftPublisher.Add(pubId);
                 else
-                    _log.Warn("Backlist shift: publisher " + pubId + " pominięty – nawet maksymalny przerzut nie domknie minimum (" +
+                    _log.Warn("Backlist shift: publisher " + _supDir.GetName(pubId) + " pominięty – nawet maksymalny przerzut nie domknie minimum (" +
                               possible.ToString("0.00") + " < " + minVal.ToString("0.00") + ").");
             }
 
@@ -544,7 +540,7 @@ namespace AutoOrders.Engine
 
                             currentVal += unitPricePub * takenLogical;
                             _log.Info("Backlist shift (min, logical A/B): store=" + t.StoreId + " ean=" + t.Ean +
-                                      " pub=" + pubId + " tagged=" + takenLogical + "/" + maxMoveUnits +
+                                      " pub=" + _supDir.GetName(pubId) + " tagged=" + takenLogical + "/" + maxMoveUnits +
                                       " @ " + unitPricePub.ToString("0.00") + "; now=" + currentVal.ToString("0.00"));
                         }
                         continue;
@@ -577,7 +573,7 @@ namespace AutoOrders.Engine
 
                             currentVal += unitPricePub * taken;
                             _log.Info("Backlist shift (min, physical): store=" + t.StoreId + " ean=" + t.Ean +
-                                      " pub=" + pubId + " moved=" + taken + "/" + capToMove +
+                                      " pub=" + _supDir.GetName(pubId) + " moved=" + taken + "/" + capToMove +
                                       " @ " + unitPricePub.ToString("0.00") + "; now=" + currentVal.ToString("0.00"));
                         }
                     }
@@ -616,7 +612,7 @@ namespace AutoOrders.Engine
                             _shiftedToPublisher[movedKey] = movedSoFar + tagged;
 
                             _log.Info("Backlist shift (extra, logical A/B): store=" + t.StoreId + " ean=" + t.Ean +
-                                      " pub=" + pubId + " tagged=" + tagged + "/" + maxMoveUnits +
+                                      " pub=" + _supDir.GetName(pubId) + " tagged=" + tagged + "/" + maxMoveUnits +
                                       " @ " + unitPricePub.ToString("0.00"));
                         }
                         continue;
@@ -636,7 +632,7 @@ namespace AutoOrders.Engine
                         _shiftedToPublisher[movedKey] = movedSoFar + taken;
 
                         _log.Info("Backlist shift (extra, physical): store=" + t.StoreId + " ean=" + t.Ean +
-                                  " pub=" + pubId + " moved=" + taken + "/" + maxMoveUnits +
+                                  " pub=" + _supDir.GetName(pubId) + " moved=" + taken + "/" + maxMoveUnits +
                                   " @ " + unitPricePub.ToString("0.00"));
                     }
                 }
@@ -648,10 +644,9 @@ namespace AutoOrders.Engine
         }
 
         // ======= BACKLIST -> WYDAWCY (wartość/ceny z API) + MINIMUM + STANY + ROLLBACK + A/B w tym samym koszyku =======
-
         private void RouteBacklistExact(List<SupplierOrder> orders,
-                                        IEnumerable<BacklistDemand> backlist,
-                                        IEnumerable<StableDemand> stable)
+                                IEnumerable<BacklistDemand> backlist,
+                                IEnumerable<StableDemand> stable)
         {
             if (backlist == null) return;
 
@@ -685,9 +680,11 @@ namespace AutoOrders.Engine
 
                 foreach (var e in qtyPerEan.Keys)
                 {
-                    // cena jednostkowa (API/fallback PA)
+                    // cena jednostkowa
                     decimal unitPriceApi = 0m;
-                    var apiPriceNullable = grp.Where(x => x.Ean == e).Select(x => x.ApiUnitPrice).FirstOrDefault(p => p.HasValue);
+                    var apiPriceNullable = grp.Where(x => x.Ean == e)
+                                              .Select(x => x.ApiUnitPrice)
+                                              .FirstOrDefault(p => p.HasValue);
                     if (apiPriceNullable.HasValue) unitPriceApi = apiPriceNullable.Value;
                     else
                     {
@@ -719,7 +716,7 @@ namespace AutoOrders.Engine
 
                 if (!IsWholesaler(supplierId) && minValue > 0m && totalPlanned < minValue)
                 {
-                    _log.Warn($"Backlist: publisher {supplierId} – łączna wartość {totalPlanned:0.00} < min {minValue:0.00}. Cofam przerzuty.");
+                    _log.Warn($"Backlist: publisher {_supDir.GetName(supplierId)} – łączna wartość {totalPlanned:0.00} < min {minValue:0.00}. Cofam przerzuty.");
                     RollbackShiftsForPublisher(orders, supplierId, shiftedTriples);
                     foreach (var key in shiftedTriples.Keys.ToList())
                         _shiftedToPublisher.Remove(key);
@@ -737,8 +734,8 @@ namespace AutoOrders.Engine
                     int remaining = b.Qty - storeStock - moved;
                     if (remaining <= 0) continue;
 
-                    // unitPrice z API (fallback PA) – DO WYLICZEŃ; dla A/B nie nadpisujemy cen linii
-                    decimal unitPriceApi = b.ApiUnitPrice.HasValue ? b.ApiUnitPrice.Value : 0m;
+                    // cena jednostkowa z API lub fallback
+                    decimal unitPriceApi = b.ApiUnitPrice ?? 0m;
                     if (unitPriceApi <= 0m)
                     {
                         var paDict = _pa.GetMany(supplierId, new[] { b.Ean });
@@ -747,55 +744,61 @@ namespace AutoOrders.Engine
                             unitPriceApi = pa0.Price;
                     }
 
+                    // 🔹 scalanie overlapu
                     var line = order.Lines.FirstOrDefault(x => x.Ean == b.Ean);
-                    if (line == null)
+                    if (line != null)
                     {
-                        decimal priceFactory = unitPriceApi;
-                        if (IsWholesaler(supplierId))
-                        {
-                            var paDict = _pa.GetMany(supplierId, new[] { b.Ean });
-                            PriceAvailability paW;
-                            if (paDict != null && paDict.TryGetValue(b.Ean, out paW) && paW != null && paW.Price > 0m)
-                                priceFactory = paW.Price;
-                        }
-                        line = new SupplierOrderLine { Ean = b.Ean, Title = _titles.GetTitle(b.Ean), UnitPrice = priceFactory };
-                        order.Lines.Add(line);
+                        // cena – preferujemy API
+                        if (unitPriceApi > 0m)
+                            line.UnitPrice = unitPriceApi;
+
+                        // ilość – weź większą z istniejącej i wyliczonej
+                        int existingQty = line.QtyPerStore.ContainsKey(b.StoreId)
+                                          ? line.QtyPerStore[b.StoreId]
+                                          : 0;
+                        int newQty = Math.Max(existingQty, remaining);
+                        line.QtyPerStore[b.StoreId] = newQty;
                     }
                     else
                     {
-                        if (!IsWholesaler(supplierId) && line.UnitPrice <= 0m && unitPriceApi > 0m)
-                            line.UnitPrice = unitPriceApi;
+                        // nowa linia jeśli jeszcze nie było
+                        line = new SupplierOrderLine
+                        {
+                            Ean = b.Ean,
+                            Title = _titles.GetTitle(b.Ean),
+                            UnitPrice = unitPriceApi
+                        };
+                        AddQty(line.QtyPerStore, b.StoreId, remaining);
+                        order.Lines.Add(line);
                     }
 
-                    AddQty(line.QtyPerStore, b.StoreId, remaining);
+                    TraceEan(b.Ean,
+                            $"Backlist {remaining} szt. store={b.StoreId} -> publisher {_supDir.GetName(supplierId)} (scalanie overlapów jeśli istniał).");
 
-                    // overlapy – zdejmij leftover stałych o tyle, ile faktycznie trafiło teraz
-                    var keyLeft = Tuple.Create(b.StoreId, b.Ean);
+                    // overlapy – zdejmij leftover stałych
                     int left;
                     StableDemand sdCandidate;
-                    if (stableIndex.TryGetValue(keyLeft, out sdCandidate)
+                    if (stableIndex.TryGetValue(keySE, out sdCandidate)
                         && sdCandidate.IsOverlapWithBacklist
                         && sdCandidate.BacklistSupplierId == supplierId
-                        && _leftoverStable.TryGetValue(keyLeft, out left) && left > 0)
+                        && _leftoverStable.TryGetValue(keySE, out left) && left > 0)
                     {
                         var take = Math.Min(left, remaining);
-                        _leftoverStable[keyLeft] = left - take;
+                        _leftoverStable[keySE] = left - take;
                     }
                 }
 
-                _log.Info("Backlist: supplier " + supplierId + " – przyjęto (łącznie " +
+                _log.Info("Backlist: supplier " + _supDir.GetName(supplierId) + " – przyjęto (łącznie " +
                           totalPlanned.ToString("0.00") + " ≥ min " + minValue.ToString("0.00") +
-                          "); ceny z API; tylko pozostałe sztuki po shifcie i stanie.");
+                          "); scalanie overlapów stable+backlist.");
             }
         }
+
 
         // Cofnięcie przerzutów do A/B, gdy minimum wydawcy nie do domknięcia
         private void RollbackShiftsForPublisher(List<SupplierOrder> orders, int publisherId, Dictionary<Tuple<int, string, int>, int> shifted)
         {
             if (shifted == null || shifted.Count == 0) return;
-
-            // dla A/B przerzuty były LOGICZNE – nic nie ruszamy w koszykach
-            if (IsWholesaler(publisherId)) return;
 
             int A = _wh.GetWholesalerAId();
             int B = _wh.GetWholesalerBId();
@@ -821,17 +824,22 @@ namespace AutoOrders.Engine
                 var qty = kv.Value;
                 if (qty <= 0) continue;
 
+                // 🔹 Zdejmujemy sztuki od wydawcy
                 var linePub = orderPub.Lines.FirstOrDefault(l => l.Ean == ean);
-                if (linePub == null) continue;
+                if (linePub != null)
+                {
+                    int cur;
+                    if (!linePub.QtyPerStore.TryGetValue(storeId, out cur)) cur = 0;
+                    int take = Math.Min(cur, qty);
+                    if (take > 0)
+                    {
+                        linePub.QtyPerStore[storeId] = cur - take;
+                        if (linePub.QtyPerStore.Values.Sum() <= 0)
+                            orderPub.Lines.Remove(linePub);
+                    }
+                }
 
-                int cur;
-                if (!linePub.QtyPerStore.TryGetValue(storeId, out cur)) cur = 0;
-                int take = Math.Min(cur, qty);
-                if (take <= 0) continue;
-
-                linePub.QtyPerStore[storeId] = cur - take;
-                if (linePub.QtyPerStore.Values.Sum() <= 0) orderPub.Lines.Remove(linePub);
-
+                // 🔹 Wrzucamy z powrotem do A/B (fallback do A, jeśli wybór niemożliwy)
                 PriceAvailability paAItem = null, paBItem = null;
                 if (paA != null) paA.TryGetValue(ean, out paAItem);
                 if (paB != null) paB.TryGetValue(ean, out paBItem);
@@ -861,12 +869,19 @@ namespace AutoOrders.Engine
 
                 int old;
                 if (!line.QtyPerStore.TryGetValue(storeId, out old)) old = 0;
-                line.QtyPerStore[storeId] = old + take;
+                line.QtyPerStore[storeId] = old + qty;
+
+                string targetName = target.Value == A ? _supDir.GetName(A) : _supDir.GetName(B);
+
+                _log.Info($"Rollback: store={storeId}, ean={ean}, qty={qty} przeniesione z publisher {_supDir.GetName(publisherId)} do {(target.Value == A ? "A" : "B")}.");
+                TraceEan(ean, $"Rollback {qty} szt. store={storeId} z publisher {_supDir.GetName(publisherId)} -> {targetName}");
             }
 
+            // sprzątanie pustych koszyków
             orderPub.Lines.RemoveAll(l => l.QtyPerStore.Values.Sum() <= 0);
             orders.RemoveAll(o => o.Lines.Count == 0);
         }
+
 
         // ======= MINIMA A/B + KONSOLIDACJA =======
         private void BalanceWholesalersMinima(List<SupplierOrder> orders)
@@ -883,33 +898,76 @@ namespace AutoOrders.Engine
             Func<SupplierOrder, decimal> basketValue = o =>
                 o == null ? 0m : o.Lines.Sum(l => l.UnitPrice * l.QtyPerStore.Values.Sum());
 
-            // policz wartości
             decimal valA = basketValue(orderA);
             decimal valB = basketValue(orderB);
 
-            // TWARDZIEJ: kasuj od razu każdy koszyk poniżej minimum
-            if (orderA != null && valA < minA)
-            {
-                _log.Warn("Minima (Hurtownia A): koszyk " + valA.ToString("0.00") +
-                          " < min " + minA.ToString("0.00") + " — kasuję cały koszyk A.");
-                orders.Remove(orderA);
-                orderA = null;
-            }
-
+            // rollback koszyka B → spróbuj do A
             if (orderB != null && valB < minB)
             {
-                _log.Warn("Minima (Hurtownia B): koszyk " + valB.ToString("0.00") +
-                          " < min " + minB.ToString("0.00") + " — kasuję cały koszyk B.");
+                _log.Warn($"Minima (Hurtownia B): koszyk {valB:0.00} < min {minB:0.00}. Przerzucam do A.");
+                RollbackWholesalerBasket(orders, orderB, A);
                 orders.Remove(orderB);
                 orderB = null;
             }
 
-            // sprzątanie: usuń puste linie i ewentualnie puste koszyki innych dostawców
+            // rollback koszyka A → spróbuj do B
+            if (orderA != null && valA < minA)
+            {
+                _log.Warn($"Minima (Hurtownia A): koszyk {valA:0.00} < min {minA:0.00}. Przerzucam do B.");
+                RollbackWholesalerBasket(orders, orderA, B);
+                orders.Remove(orderA);
+                orderA = null;
+            }
+
             foreach (var o in orders)
                 o.Lines.RemoveAll(l => l.QtyPerStore.Values.Sum() <= 0);
 
             orders.RemoveAll(o => o.Lines.Count == 0);
         }
+
+        private void RollbackWholesalerBasket(List<SupplierOrder> orders, SupplierOrder fromOrder, int targetWhId)
+        {
+            if (fromOrder == null || fromOrder.Lines.Count == 0) return;
+
+            var toOrder = orders.FirstOrDefault(o => o.SupplierId == targetWhId);
+            if (toOrder == null)
+            {
+                toOrder = new SupplierOrder { SupplierId = targetWhId };
+                orders.Add(toOrder);
+            }
+
+            var eans = fromOrder.Lines.Select(l => l.Ean).Distinct().ToList();
+            var paDict = _pa.GetMany(targetWhId, eans);
+
+            foreach (var line in fromOrder.Lines)
+            {
+                PriceAvailability pa;
+                paDict.TryGetValue(line.Ean, out pa);
+
+                var targetLine = toOrder.Lines.FirstOrDefault(l => l.Ean == line.Ean);
+                if (targetLine == null)
+                {
+                    targetLine = new SupplierOrderLine
+                    {
+                        Ean = line.Ean,
+                        Title = line.Title,
+                        UnitPrice = pa?.Price ?? line.UnitPrice
+                    };
+                    toOrder.Lines.Add(targetLine);
+                }
+
+                foreach (var kv in line.QtyPerStore)
+                {
+                    int cur;
+                    if (!targetLine.QtyPerStore.TryGetValue(kv.Key, out cur)) cur = 0;
+                    targetLine.QtyPerStore[kv.Key] = cur + kv.Value;
+                }
+
+                TraceEan(line.Ean,
+                    $"Rollback hurtownia: {line.QtyPerStore.Values.Sum()} szt. {line.Ean} z {_supDir.GetName(fromOrder.SupplierId)} -> {_supDir.GetName(targetWhId)}");
+            }
+        }
+
 
 
         // ======= HELPERS =======
@@ -981,5 +1039,29 @@ namespace AutoOrders.Engine
                 }
             }
         }
+
+        // historia decyzji dla EAN-ów (EAN -> lista zdarzeń)
+        private readonly Dictionary<string, List<string>> _eanTrace =
+            new Dictionary<string, List<string>>(StringComparer.Ordinal);
+
+        private void TraceEan(string ean, string message)
+        {
+            if (!string.IsNullOrEmpty(_traceOnlyEan) && !string.Equals(_traceOnlyEan, ean, StringComparison.Ordinal))
+            {
+                // jeśli ustawiono filtr i to nie jest szukany EAN → pomijamy
+                return;
+            }
+
+            List<string> log;
+            if (!_eanTrace.TryGetValue(ean, out log))
+            {
+                log = new List<string>();
+                _eanTrace[ean] = log;
+            }
+            log.Add($"{DateTime.Now:HH:mm:ss} {message}");
+        }
+
+
+
     }
 }

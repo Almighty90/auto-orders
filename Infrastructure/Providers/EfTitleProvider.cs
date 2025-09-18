@@ -13,4 +13,10 @@ namespace AutoOrders.Infrastructure.Providers
                                   .Select(c => c.Title).FirstOrDefault()
                ?? ean;
     }
+
+    public sealed class EanTitleProvider : ITitleProvider
+    {
+        public string GetTitle(string ean)
+            => ean;
+    }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 
 namespace AutoOrders.Domain
 {
@@ -52,6 +53,7 @@ namespace AutoOrders.Domain
     {
         public int SupplierId { get; set; }
         public List<SupplierOrderLine> Lines { get; set; } = new List<SupplierOrderLine>();
+
     }
 
     // —— Interfejsy używane przez silnik ——
@@ -68,6 +70,8 @@ namespace AutoOrders.Domain
     {
         int GetWholesalerAId();
         int GetWholesalerBId();
+
+        string  GetName(int supplierId);          // null jeśli brak
     }
 
     public interface ITitleProvider

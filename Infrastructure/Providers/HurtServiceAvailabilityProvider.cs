@@ -95,6 +95,8 @@ namespace AutoOrders.Infrastructure.Providers
                     // 3) Złóż wynik
                     foreach (var ean in list)
                     {
+#if DEBUG
+#endif
                         int qty = 0;
                         Dictionary<string, int> perWh;
                         if (byEanWarehouseQty.TryGetValue(ean, out perWh))
@@ -190,7 +192,7 @@ namespace AutoOrders.Infrastructure.Providers
                 var hit = items
                           .FirstOrDefault(x => x != null && string.Equals(x.Warehouse, warehouseName, StringComparison.OrdinalIgnoreCase));
 
-                var discount = hit.Discount > 0 ? hit.Discount : _fallbackDiscountPct;
+                var discount = hit?.Discount > 0 ? hit.Discount : _fallbackDiscountPct;
 
                 if (discount < 0m) discount = 0m;
                 if (discount > 90m) discount = 90m;

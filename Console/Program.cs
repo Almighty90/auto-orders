@@ -17,9 +17,9 @@ namespace AutoOrders.ConsoleApp
     {
         static void Main(string[] args)
         {
-            using (var db = new AutoOrdersContext())
+            //using (var db = new AutoOrdersContext())
             {
-                db.Database.Initialize(false);
+                
 
                 // ===== 1) KONFIG / ENDPOINTY =====
                 var suppliersUrl = ConfigurationManager.AppSettings["OrdersApi.SuppliersUrl"];     // np. http://localhost:58392/OrdersApi/suppliers
@@ -134,6 +134,11 @@ namespace AutoOrders.ConsoleApp
                 int storeCounter = 0;
                 foreach (var store in stores)
                 {
+
+#if DEBUG
+                    // w debugu możesz tu wymusić konkretny sklep, np.:
+                    if (!string.Equals(store.name, "ABECADŁO", StringComparison.OrdinalIgnoreCase)) continue;
+#endif
                     storeCounter++;
                     var storeName = (store != null ? store.name : null);
                     if (string.IsNullOrWhiteSpace(storeName))
@@ -193,7 +198,7 @@ namespace AutoOrders.ConsoleApp
                     var engine = new AutoOrderEngine(
                         pa: new HurtServiceAvailabilityProvider(resolveWarehouseName),
                         wh: apiDir,
-                        titles: new EfTitleProvider(db),
+                        titles: new EanTitleProvider(),
                         log: tracer,
                         stock: new StoreServiceStockProvider(resolveStoreName),
                         supDir: apiDir

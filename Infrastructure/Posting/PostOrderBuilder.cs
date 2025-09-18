@@ -1,7 +1,8 @@
-﻿using System;
+﻿using AutoOrders.Domain;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using AutoOrders.Domain;
+using System.Security.Cryptography.X509Certificates;
 
 namespace AutoOrders.Infrastructure.Posting
 {
@@ -10,14 +11,16 @@ namespace AutoOrders.Infrastructure.Posting
         private readonly Func<int, string> _supplierName;
         private readonly Func<int, string> _storeName;
         private readonly Func<int, SupplierType> _supplierType; // z ISupplierDirectory
-        private readonly Func<string, int, int, string> _symbolFactory; // (storeName, isoYear, isoWeek) -> symbol
+        private readonly Func<string, int, int, DayOfWeek, int, string> _symbolFactory;
+        // (storeName, isoYear, isoWeek, dayOfWeek, supplierId) -> symbol
+
         private readonly Func<int, string> _sourceTypeFactory;  // na podstawie supplierId
 
         public PostOrderBuilder(
             Func<int, string> supplierName,
             Func<int, string> storeName,
             Func<int, SupplierType> supplierType,
-            Func<string, int, int, string> symbolFactory = null,
+            Func<string, int, int, DayOfWeek, int, string> symbolFactory = null,   // ⬅ dodany supplierId
             Func<int, string> sourceTypeFactory = null)
         {
             _supplierName = supplierName;
@@ -26,6 +29,7 @@ namespace AutoOrders.Infrastructure.Posting
             _symbolFactory = symbolFactory ?? DefaultSymbolFactory;
             _sourceTypeFactory = sourceTypeFactory ?? DefaultSourceTypeFactory;
         }
+
 
         public List<PostOrderDto> Build(IEnumerable<SupplierOrder> engineOrders, DateTime? generatedAtUtc = null)
         {
@@ -64,7 +68,8 @@ namespace AutoOrders.Infrastructure.Posting
                 };
                 po.RealizationIsoYear = isoYear;
                 po.RealizationIsoWeek = isoWeek;
-                po.OrderSymbol = _symbolFactory(po.StoreName, isoYear, isoWeek);
+                po.OrderSymbol = _symbolFactory(po.StoreName, isoYear, isoWeek, DateTime.Today.DayOfWeek, supplierId);
+
 
                 foreach (var t in g)
                 {
@@ -102,16 +107,21 @@ namespace AutoOrders.Infrastructure.Posting
             return list;
         }
 
-        private static string DefaultSymbolFactory(string storeName, int isoYear, int isoWeek)
+        private static string DefaultSymbolFactory(string storeName, int isoYear, int isoWeek, DayOfWeek dayOfWeek, int supplierId)
         {
-            // "KASZUBSKA-2025W35" (bez spacji/specjalnych)
+            // przykład: "KASZUBSKA-2025W35-MON-S123"
             var slug = new string((storeName ?? "STORE")
                                   .ToUpperInvariant()
                                   .Select(ch => char.IsLetterOrDigit(ch) ? ch : '-')
                                   .ToArray())
                                   .Trim('-');
-            return $"{slug}-{isoYear}W{isoWeek:D2}";
+
+            var dayAbbrev = dayOfWeek.ToString().Substring(0, 3).ToUpperInvariant();
+
+            return $"{slug}-{isoYear}W{isoWeek:D2}-{dayAbbrev}-S{supplierId}";
         }
+
+
 
         private string DefaultSourceTypeFactory(int supplierId)
         {
